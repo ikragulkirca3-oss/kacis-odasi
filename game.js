@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { buildRoom, ROOM_COUNT } from "./room-scenes.js";
 import { story, questions } from "./puzzle-data.js";
-import { startAudio, setAmbience, playCue, toggleAudio, getVolume, setVolume } from "./audio-system.js";
+import { startAudio, setAmbience, playCue, toggleAudio, getVolume, setVolume, isMuted } from "./audio-system.js";
 import { addModel } from "./model-decor.js";
 const $=id=>document.getElementById(id),world=$("world");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101820);scene.fog=new THREE.Fog(0x101820,35,70);
@@ -97,9 +97,9 @@ renderer.domElement.addEventListener("pointerdown",e=>{if(state.modal)return;con
 function showMap(){const html=rooms.map((r,i)=>'<button class="map-row" data-room="'+i+'" '+(i>0&&!state.solved[i-1]?"disabled":"")+'><span>'+(i+1)+". "+r.name+'</span><small>'+(state.solved[i]?"TAMAMLANDI":i===state.room?"MEVCUT BÖLGE":i>state.room?"KİLİTLİ":"ERİŞİLEBİLİR")+'</small></button>').join("");openModal("TESİS PLANI","10 BÖLÜMLÜ ARAŞTIRMA KOMPLEKSİ",'<div class="map-list">'+html+'</div>');document.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.room);if(n===0||state.solved[n-1]){setRoom(n);closeModal();}});}
 function showJournal(){openModal("ARAŞTIRMA KAYITLARI","SAHA GÜNLÜĞÜ",state.clues.map(c=>'<div class="clue"><small>'+c.title+'</small>'+c.text+'</div>').join("")||'<p class="modal-copy">Henüz kayıt bulunamadı.</p>');}
 function showSettings(){
- openModal("SİSTEM AYARLARI","SES VE ATMOSFER",'<p class="modal-copy">Oda ambiyansı ve etkileşim seslerinin genel seviyesini ayarla.</p><div class="range-control"><label for="volume-range">SES SEVİYESİ</label><output id="volume-value">'+Math.round(getVolume()*100)+'%</output><input id="volume-range" type="range" min="0" max="100" value="'+Math.round(getVolume()*100)+'"></div><button id="mute-toggle" class="modal-action">SESİ '+(getVolume()>0?"KAPAT":"AÇ")+'</button><button id="settings-back" class="modal-action">MENÜYE DÖN</button>');
+ openModal("SİSTEM AYARLARI","SES VE ATMOSFER",'<p class="modal-copy">Oda ambiyansı ve etkileşim seslerinin genel seviyesini ayarla.</p><div class="range-control"><label for="volume-range">SES SEVİYESİ</label><output id="volume-value">'+Math.round(getVolume()*100)+'%</output><input id="volume-range" type="range" min="0" max="100" value="'+Math.round(getVolume()*100)+'"></div><button id="mute-toggle" class="modal-action">SESİ '+(isMuted()?"AÇ":"KAPAT")+'</button><button id="settings-back" class="modal-action">MENÜYE DÖN</button>');
  $("volume-range").oninput=e=>{setVolume(Number(e.target.value)/100);$("volume-value").textContent=e.target.value+"%";};
- $("mute-toggle").onclick=()=>{$("mute-toggle").textContent=toggleAudio()?"SESİ KAPAT":"SESİ AÇ";};
+ $("mute-toggle").onclick=()=>{const on=toggleAudio();$("mute-toggle").textContent=on?"SESİ KAPAT":"SESİ AÇ";$("sound-btn").textContent=on?"SES AÇIK":"SES KAPALI";};
  $("settings-back").onclick=pause;
 }
 function pause(){
