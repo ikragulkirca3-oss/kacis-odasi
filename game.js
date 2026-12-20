@@ -1,3 +1,4 @@
+import { createMovement } from "./fps-movement.js";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { PointerLockControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/PointerLockControls.js";
 
@@ -17,6 +18,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 world.appendChild(renderer.domElement);
 const controls = new PointerLockControls(camera, renderer.domElement);
+const locomotion = createMovement(camera, controls);
 const raycaster = new THREE.Raycaster();
 raycaster.far = 3.2;
 const center = new THREE.Vector2(0,0);
@@ -208,9 +210,9 @@ buildLab();buildArchive();buildGeometry();
 // Optional imported scenery. The original interactive objects remain in place
 // so the puzzles still work if an asset or its textures cannot be loaded.
 import("./model-decor.js").then(({addModel})=>{
-  addModel(roomGroups.lab,"Laboratory_cabinet_NakedSingularity.fbx",[-7.4,0,-3.7],[1.7,2.6,1.2]);
-  addModel(roomGroups.archive,"GameRadyLab.fbx",[6.1,0,-3.8],[2.1,2.5,1.8]);
-  addModel(roomGroups.geometry,"Poroba_1.fbx",[6.2,0,-3.5],[2.1,2.3,1.8]);
+  addModel(roomGroups.lab,"Laboratory_cabinet_NakedSingularity.fbx",[-7.4,0,-3.7],[1.7,2.6,1.2],()=>{if(activeGroup===roomGroups.lab)locomotion.rebuild(activeGroup);});
+  addModel(roomGroups.archive,"GameRadyLab.fbx",[6.1,0,-3.8],[2.1,2.5,1.8],()=>{if(activeGroup===roomGroups.archive)locomotion.rebuild(activeGroup);});
+  addModel(roomGroups.geometry,"Poroba_1.fbx",[6.2,0,-3.5],[2.1,2.3,1.8],()=>{if(activeGroup===roomGroups.geometry)locomotion.rebuild(activeGroup);});
 }).catch(e=>console.warn("Ek dekor yüklenemedi",e));
 for(const [id,g] of Object.entries(roomGroups)){g.visible=id==="lab";scene.add(g);}
 activeGroup=roomGroups.lab;
@@ -227,6 +229,7 @@ function setRoom(id){
   state.room=id;interactables=[];flickerLight=null;
   for(const [key,g] of Object.entries(roomGroups))g.visible=key===id;
   activeGroup=roomGroups[id];
+  locomotion.rebuild(activeGroup);
   camera.position.set(0,1.68,4.5);camera.rotation.set(0,0,0);
   if(id==="lab"){ $("room-name").textContent="GİRİŞ LABORATUVARI";$("sector-label").textContent="SEKTÖR A-01";$("objective-title").textContent="İlk güvenlik katmanını aş";$("objective-copy").textContent="Araştırma notunu bul, terminali çöz ve güvenlik kartını al."; }
   if(id==="archive"){ $("room-name").textContent="KAYIT ARŞİVİ";$("sector-label").textContent="SEKTÖR B-02";$("objective-title").textContent="Kayıp kayıtları çöz";$("objective-copy").textContent="Arşiv şifreleme dizisini çözerek geometri bölümüne ulaş."; }
@@ -318,7 +321,8 @@ function interact(id){
   }
   if(id==="lab-cabinet"){
     if(!state.solved.lab){openModal("MALZEME DOLABI","Elektronik kilit",'<p class="modal-copy">Dolabın kilidi güvenlik terminaline bağlı. Önce terminali çözmelisin.</p>');return;}
-    addItem("keycard","Güvenlik erişim kartı","▣");state.score+=100;addClue("Güvenlik kartı","Kart, arşiv bölümünün kapısını açabilir.");save();
+    if(!state.inventory.some(i=>i.id==="keycard")){state.score+=100;}
+    addItem("keycard","Güvenlik erişim kartı","▣");addClue("Güvenlik kartı","Kart, arşiv bölümünün kapısını açabilir.");save();
     openModal("MALZEME DOLABI","Kart bulundu",'<p class="modal-copy">Yedek güvenlik kartını aldın. Kartın üzerindeki erişim seviyesi: B-02.</p><button class="modal-action" id="card-close">DEVAM ET</button>');$("card-close").onclick=closeModal;return;
   }
   if(id==="lab-door"){
@@ -343,7 +347,7 @@ function interact(id){
   }
   if(id==="geometry-exit"){
     if(!state.solved.geometry){openModal("SON KAPI","Kilitli",'<p class="modal-copy">Geometrik düzeneği çözerek çıkış doğrulamasını tamamla.</p>');return;}
-    state.completed=true;state.score+=500;save();updateProgress();
+    if(!state.completed)state.score+=500;state.completed=true;save();updateProgress();
     openModal("PROTOKOL TAMAMLANDI","Tesisin sırrı açığa çıktı",'<p class="modal-copy">Üç güvenlik katmanını da aştın. Araştırma kayıtlarının son dosyası açıldı.</p><div class="paper"><b>SON KAYIT — 17.04.2049</b><p>Bu tesisin güvenliği matematiksel düşünme üzerine kurulmuştu. Protokol, yalnızca verileri ezberleyenleri değil, aralarındaki ilişkileri keşfedenleri içeri alıyordu.</p><p>Artık bütün kayıtlar erişilebilir.</p></div><button class="modal-action" id="end-close">GÖREVİ TAMAMLA</button>');$("end-close").onclick=closeModal;return;
   }
 }
@@ -381,15 +385,7 @@ function updateHUD(){
 }
 function movement(dt){
   if(!controls.isLocked||state.modal||state.paused)return;
-  const speed=4.3*dt;
-  const old=camera.position.clone();
-  if(keys.KeyW||keys.ArrowUp)controls.moveForward(speed);
-  if(keys.KeyS||keys.ArrowDown)controls.moveForward(-speed);
-  if(keys.KeyA||keys.ArrowLeft)controls.moveRight(-speed);
-  if(keys.KeyD||keys.ArrowRight)controls.moveRight(speed);
-  camera.position.y=1.68;
-  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-8.25,8.25);
-  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-6.25,6.25);
+  locomotion.update(dt,keys);
 }
 function animate(){
   requestAnimationFrame(animate);
