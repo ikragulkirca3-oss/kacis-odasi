@@ -1,0 +1,118 @@
+import * as THREE from "three";
+const W=22,D=16;
+const mat=(color,metalness=.2,roughness=.65,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.2:0});
+const palettes=[
+ {wall:0xd9e0e1,floor:0x879397,metal:0x66747a,accent:0x55a8c8,glow:0x4bafdc},
+ {wall:0x343b49,floor:0x252c38,metal:0x626b79,accent:0x6685bd,glow:0x6679d9},
+ {wall:0x3a4145,floor:0x252b2e,metal:0x74716a,accent:0xe18a42,glow:0x49a9d6},
+ {wall:0xd5dce0,floor:0x9ba9ae,metal:0x697980,accent:0x50b7c7,glow:0x53d2dc},
+ {wall:0x222b39,floor:0x151e2b,metal:0x4b596c,accent:0x4779da,glow:0x438bff},
+ {wall:0xd8e0db,floor:0x9ba9a4,metal:0x71847d,accent:0x65aa8e,glow:0x67d6b2},
+ {wall:0x302c42,floor:0x1b1b2b,metal:0x77758a,accent:0x9878d4,glow:0x8d7bff},
+ {wall:0x414143,floor:0x282a2c,metal:0x77716b,accent:0xd17a43,glow:0xe68a42},
+ {wall:0x303944,floor:0x1b242d,metal:0x737f8c,accent:0xc85d65,glow:0x5b9bdf},
+ {wall:0x303a42,floor:0x171f26,metal:0x92999b,accent:0xd4b46b,glow:0x64bde8}
+];
+const names=["GİRİŞ LABORATUVARI","KAYIP VERİLER ARŞİVİ","ENERJİ KONTROL MERKEZİ","GEOMETRİ LABORATUVARI","ŞİFRELEME MERKEZİ","DENEY VE ÖLÇÜM ODASI","OPTİK VE IŞIK ODASI","MEKANİK KONTROL ODASI","SON VERİ MERKEZİ","FİNAL ODASI"];
+const codes=["A-01","B-02","C-03","D-04","E-05","F-06","G-07","H-08","I-09","J-10"];
+function box(g,name,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;}
+function cyl(g,name,x,y,z,r,h,m,segments=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,segments),m);o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
+function torus(g,x,y,z,r,t,m){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,64),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);g.add(o);return o;}
+function label(g,text,x,y,z,color="#eaf4f5"){const c=document.createElement("canvas");c.width=512;c.height=128;const q=c.getContext("2d");q.fillStyle="rgba(8,14,20,.88)";q.fillRect(0,0,512,128);q.strokeStyle="rgba(180,210,220,.5)";q.lineWidth=3;q.strokeRect(3,3,506,122);q.fillStyle=color;q.font="bold 34px monospace";q.textAlign="center";q.textBaseline="middle";q.fillText(text,256,65);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.58),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));o.position.set(x,y,z);o.rotation.x=-Math.PI/2;g.add(o);return o;}
+export function buildRoom(index){
+ const p=palettes[index],g=new THREE.Group(),colliders=[],interactables=[];
+ const wall=mat(p.wall,.12,.8),floor=mat(p.floor,.18,.45),metal=mat(p.metal,.72,.34),dark=mat(0x171e24,.35,.72),accent=mat(p.accent,.5,.3,p.glow),glow=new THREE.MeshStandardMaterial({color:p.glow,emissive:p.glow,emissiveIntensity:2.1,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:p.glow,transparent:true,opacity:.18,roughness:.12,metalness:.3});
+ box(g,"architectural floor",0,-.22,0,W,.4,D,floor);
+ // shared facility architecture, with an unobstructed north exit
+ box(g,"north wall left",-7,1,-7.9,8,2, .35,wall);box(g,"north wall right",7,1,-7.9,8,2,.35,wall);
+ box(g,"south wall",0,1,7.9,W,2,.35,wall);box(g,"west wall",-10.9,1,0,.35,2,D,wall);box(g,"east wall",10.9,1,0,.35,2,D,wall);
+ for(const x of [-2,2])box(g,"door frame",x,1,-7.72,.16,2.15,.3,metal);
+ box(g,"door header",0,2.08,-7.72,4.15,.18,.3,metal);
+ box(g,"exit indicator",0,1.88,-7.48,1.8,.08,.05,glow,false);
+ label(g,codes[index]+" / RESEARCH WING",0,2.04,7.45);
+ // architectural ceiling beams and floor panel joints
+ for(let x=-9;x<=9;x+=3)box(g,"ceiling beam",x,3.25,0,.11,.16,15,metal,false);
+ for(let z=-6;z<=6;z+=2)box(g,"floor expansion joint",0,-.008,z,21,.012,.018,dark,false);
+ // wall light rails
+ for(const side of [-1,1]){box(g,"wall light rail",side*10.68,1.78,0,.045,.055,12,glow,false);for(let z=-5;z<=5;z+=2)box(g,"wall panel seam",side*10.68,.75,z,.045,.035,.025,metal,false);}
+ const amb=new THREE.HemisphereLight(0xe4f0ff,0x28313a,index===1||index===4||index===6?1.0:1.45);g.add(amb);
+ const key=new THREE.DirectionalLight(0xf1f6ff, index===6?1.1:1.8);key.position.set(-5,12,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-13;key.shadow.camera.right=13;key.shadow.camera.top=11;key.shadow.camera.bottom=-11;g.add(key);
+ for(const [x,z] of [[-7,-5],[7,-5],[-7,5],[7,5]]){const l=new THREE.PointLight(p.glow,index===6?1.2:0.65,7,2);l.position.set(x,2.2,z);g.add(l);}
+ function prop(name,x,z,w,d,h=1.2,m=metal){box(g,name,x,h/2,z,w,h,d,m);colliders.push({x,z,w,d});}
+ function interactive(id,title,x,z,style="console"){
+   const root=new THREE.Group();root.position.set(x,0,z);root.userData={interactId:id,label:title};g.add(root);
+   if(style==="terminal"){
+     box(root,"terminal pedestal",0,.55,0,1.5,1.1,1,dark);box(root,"terminal bezel",0,1.22,.24,1.3,.72,.13,metal);
+     box(root,"terminal glass",0,1.23,.315,1.12,.55,.025,glow);
+     box(root,"keypad",0,.92,.32,.85,.12,.12,metal);
+   }else if(style==="machine"){
+     box(root,"machine base",0,.45,0,1.8,.9,1.5,dark);cyl(root,"mechanism",0,1.25,0,.62,.8,metal,32);torus(root,0,1.68,0,.66,.07,glow);cyl(root,"control hub",0,1.72,0,.18,.12,accent);
+   }else if(style==="tank"){
+     cyl(root,"mixing vessel",0,1,0,.62,1.8,glass,32);cyl(root,"tank collar",0,1.85,0,.69,.12,metal);cyl(root,"tank foot",0,.12,0,.72,.2,metal);box(root,"level display",.72,1.2,0,.12,.65,.15,glow);
+   }else if(style==="mirror"){
+     box(root,"optical pedestal",0,.35,0,1.2,.7,.8,dark);box(root,"mirror assembly",0,1.55,0,.18,2.2,1.55,glass);box(root,"mirror edge",0,1.55,.79,.25,2.3,.06,metal);
+   }else if(style==="lever"){
+     box(root,"control plinth",0,.45,0,1.3,.9,1.1,dark);cyl(root,"lever pivot",0,1,0,.2,.22,metal);const arm=box(root,"mechanical lever",0,1.52,0,.12,1.1,.12,accent);arm.rotation.z=-.38;
+   }else{
+     box(root,"control plinth",0,.48,0,1.6,.96,1.2,dark);box(root,"control face",0,1.12,.34,1.4,.36,.12,metal);box(root,"status glass",0,1.14,.42,1.12,.2,.025,glow);
+   }
+   label(root,title,0,2.25,0);root.userData.hitRadius=1.65;interactables.push(root);colliders.push({x,z,w:1.55,d:1.3});return root;
+ }
+ // Room-specific furnishing and machinery; each layout has a different silhouette.
+ if(index===0){
+   prop("central research island",0,0,5.2,2.2,1.05,mat(0xe0e5e4,.35,.28));
+   for(const x of [-2,2]){cyl(g,"specimen vessel",x,1.35,0,.38,.7,glass);cyl(g,"instrument base",x,.12,0,.48,.2,metal);}
+   prop("left laboratory bench",-7,-1,2.2,5.8,1.05);prop("right instrument bench",7,1,2.2,5.4,1.05);
+   for(let z=-4;z<=4;z+=2)prop("sterile storage cabinet",-9,z,.7,1.25,1.8,wall);
+   box(g,"glass partition",-5,1.25,-3,.08,2.5,5,glass);box(g,"observation window",5,1.25,3,.08,2.5,4,glass);
+   interactive("puzzle-0","GÜVENLİK KONSOLU",0,4,"terminal");interactive("note-0","ARAŞTIRMA DOSYASI",-7,-5,"console");
+ }else if(index===1){
+   for(const x of [-8,-5,5,8]){prop("archive shelving",x,0,1.3,13,2.65,metal);for(let z=-5.2;z<=5;z+=1.7)box(g,"archive drawer",x,1.05,z,1.18,.13,.85,accent);}
+   prop("archive worktable",0,1,5.5,2.1,.95,wall);for(let x=-1.7;x<=1.7;x+=.85)box(g,"document stack",x,.65,1,.58,.35,.9,mat(0xb6aa91,.05,.95));
+   for(let z=-5;z<=5;z+=2.5){box(g,"data screen",0,2.2,z,2.4,1.1,.12,glow);}
+   interactive("puzzle-1","ÖLÇÜM PANELİ",0,-2,"terminal");interactive("note-1","KAYIP KAYIT",-8,-6,"console");
+ }else if(index===2){
+   cyl(g,"main generator",0,1.35,0,2.1,2.5,dark,48);cyl(g,"reactor core",0,1.35,0,1.35,2.3,glass,48);for(let r=1.55;r<2.1;r+=.25)torus(g,0,1.2,0,r,.07,glow);
+   for(const [x,z] of [[-6,-4],[6,-4],[-6,4],[6,4]]){cyl(g,"power cell",x,.9,z,.65,1.8,metal);cyl(g,"cell cap",x,1.85,z,.7,.12,accent);box(g,"power cable",x/2,.08,z/2,Math.abs(x),.08,.08,glow,false);}
+   for(const x of [-9,9])prop("power distribution bank",x,0,1.2,8,2.5,metal);
+   interactive("puzzle-2","ENERJİ HÜCRE YUVASI",0,-5,"machine");interactive("note-2","ARIZA RAPORU",-8,-6,"console");
+ }else if(index===3){
+   cyl(g,"geometric test dais",0,.18,0,3.1,.36,metal,6);cyl(g,"inner geometry plate",0,.4,0,2.5,.12,glass,6);
+   for(let i=0;i<3;i++){const a=i*Math.PI*2/3;const x=Math.cos(a)*3.8,z=Math.sin(a)*3.8;const beam=box(g,"laser gantry",x,1.2,z,.22,2.4,1.3,metal);beam.rotation.y=-a;const l=new THREE.PointLight(p.glow,.8,5);l.position.set(x,2,z);g.add(l);}
+   for(const [x,z] of [[-8,-5],[8,-5],[-8,5],[8,5]]){cyl(g,"optical sensor",x,.75,z,.48,1.5,accent);cyl(g,"sensor lens",x,1.55,z,.27,.08,glow);}
+   interactive("puzzle-3","LAZER ÖLÇÜM PANELİ",0,-5,"terminal");interactive("note-3","GEOMETRİ RAPORU",-8,-6,"console");
+ }else if(index===4){
+   for(const x of [-7,-3,3,7]){prop("server cabinet",x,0,1.5,11,2.8,dark);for(let z=-4.8;z<=4.8;z+=1.1){box(g,"server vent",x,1.5,z,1.3,.06,.08,metal);for(let k=0;k<4;k++)box(g,"server status LED",x-.42+k*.28,1.72,z,.07,.07,.05,glow,false);}}
+   prop("cybersecurity command desk",0,1,5.6,2.2,1.1,metal);for(let x=-2;x<=2;x+=1)box(g,"monitor array",x,1.9,0,.82,.9,.08,glow);
+   interactive("puzzle-4","ŞİFRELEME TERMINALİ",0,-4,"terminal");interactive("note-4","SİSTEM GÜNLÜĞÜ",-9,-6,"console");
+ }else if(index===5){
+   for(const x of [-7,-3,3,7]){cyl(g,"bioreactor tank",x,1.45,-1,.85,2.8,glass,32);cyl(g,"tank lid",x,2.9,-1,.94,.16,metal);cyl(g,"tank base",x,.08,-1,1,.16,metal);box(g,"tank level",x+.95,1.4,-1,.12,1.5,.12,glow);}
+   for(const z of [-4,3]){prop("wet laboratory bench",0,z,7.8,1.1,1.05,wall);for(let x=-3;x<=3;x+=1.5)cyl(g,"measuring flask",x,.95,z,.22,.7,glass,16);}
+   for(const x of [-8,8]){cyl(g,"mixing vessel",x,1.25,4,.72,2.4,metal);torus(g,x,1.5,4,.75,.07,glow);}
+   interactive("puzzle-5","KARIŞIM DOZAJ KONTROLÜ",0,5,"tank");interactive("note-5","DENEY PROTOKOLÜ",-9,-6,"console");
+ }else if(index===6){
+   for(const [x,z,a] of [[-6,-3,.25],[0,0,-.25],[6,3,.3]]){const m=box(g,"large optical mirror",x,1.5,z,.22,3.0,3.2,glass);m.rotation.y=a;box(g,"mirror support",x,.35,z,.6,.7,3.4,metal);}
+   cyl(g,"laser emitter",0,1.1,6,.5,1.6,dark);cyl(g,"laser aperture",0,1.2,5.72,.28,.08,glow);
+   cyl(g,"beam receiver",0,1.1,-6,.65,1.7,metal);cyl(g,"receiver lens",0,2,-6,.38,.08,glow);
+   for(const x of [-8,8])prop("angle calibration console",x,0,1.1,2,1.1,metal);
+   interactive("puzzle-6","AYNA AÇI KONTROLÜ",8,-4,"mirror");interactive("note-6","OPTİK NOTLAR",-9,-6,"console");
+ }else if(index===7){
+   for(const [x,z,r] of [[-6,-3,1.25],[0,0,2],[6,3,1.25]]){const gear=cyl(g,"industrial gear",x,.75,z,r,.3,metal,12);torus(g,x,.95,z,r*.72,.07,accent);for(let i=0;i<12;i++){const a=i*Math.PI/6;const tooth=box(g,"gear tooth",x+Math.cos(a)*r,.78,z+Math.sin(a)*r,.32,.32,.42,metal);tooth.rotation.y=-a;}}
+   for(const x of [-8,8]){prop("hydraulic assembly",x,0,1.4,5,2.4,dark);cyl(g,"hydraulic piston",x,1.8,0,.22,2.5,accent);}
+   box(g,"mechanical rail",-0,0.15,-5,13,.3,.4,metal);
+   interactive("puzzle-7","MEKANİK KOL KONTROLLERİ",0,5,"lever");interactive("note-7","BAKIM RAPORU",-9,-6,"console");
+ }else if(index===8){
+   cyl(g,"central data platform",0,.22,0,3.8,.44,metal,64);for(const r of [2.7,3.2,4.2])torus(g,0,.48,0,r,.06,glow);
+   for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*6,z=Math.sin(a)*6;box(g,"panoramic data screen",x,1.55,z,1.8,2.3,.14,glow).rotation.y=-a;}
+   for(const x of [-8,-4,4,8])prop("security console",x,0,1.5,2.2,1.1,dark);
+   interactive("puzzle-8","GÜVENLİK OLASILIK PANELİ",0,-5,"terminal");interactive("note-8","GÜVENLİK RAPORU",-9,-6,"console");
+ }else{
+   cyl(g,"final control dais",0,.18,0,4.8,.36,metal,64);for(const r of [3.4,4.2,5])torus(g,0,.42,0,r,.085,glow);
+   cyl(g,"master core",0,1.55,0,1.45,2.7,glass,48);cyl(g,"core cap",0,2.95,0,1.6,.18,accent);
+   for(const [x,z] of [[-7,-5],[7,-5],[-7,5],[7,5]]){cyl(g,"control pylon",x,1.3,z,.7,2.5,dark);box(g,"pylon display",x,1.55,z+.38,.8,.65,.06,glow);}
+   for(const x of [-8,-4,4,8])box(g,"final panoramic display",x,2.3,-7.45,3.2,1.3,.08,glow);
+   interactive("puzzle-9","ANA KONTROL PANELİ",0,-5,"terminal");interactive("note-9","SON ARAŞTIRMA KAYDI",-9,-6,"console");
+ }
+ return {group:g,colliders,interactables,name:names[index],code:codes[index]};
+}
+export const ROOM_COUNT=10;
