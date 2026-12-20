@@ -125,9 +125,9 @@ export function buildRoom(index){
        for(const zz of [z-2.12,z+2.12])box(g,"partition aluminium stile",x,1.52,zz,.12,2.96,.12,brushed);
        box(g,"partition top rail",x,2.98,z,.12,.1,4.35,brushed);
      }
-     box(g,"partition doorway jamb front",x,1.4,.1,.12,2.8,.12,brushed);
-     box(g,"partition doorway jamb rear",x,1.4,1.28,.12,2.8,.12,brushed);
-     box(g,"partition doorway header",x,2.82,.69,.14,.12,1.2,brushed);
+     box(g,"partition doorway jamb front",x,1.4,-2.58,.12,2.8,.12,brushed);
+     box(g,"partition doorway jamb rear",x,1.4,.28,.12,2.8,.12,brushed);
+     box(g,"partition doorway header",x,2.82,-1.15,.14,.12,2.95,brushed);
    }
    // Two functional work bays with storage drawers and precision readouts.
    for(const side of [-1,1]){
@@ -166,20 +166,20 @@ export function buildRoom(index){
      box(g,"overhead cable raceway",x*.78,4.24,-.6,.12,.1,13,brushed,false);
    }
    for(const x of [-6.5,-2.2,2.2,6.5]){
-     box(g,"recessed ceiling light housing",x,4.43,-.55,1.12,.08,10.8,graphite,false);
-     box(g,"diffused ceiling light panel",x,4.375,-.55,.92,.025,10.35,softGlow,false);
+     box(g,"recessed ceiling light housing",x,4.31,-.55,1.12,.08,10.8,graphite,false);
+     box(g,"diffused ceiling light panel",x,4.24,-.55,.92,.025,10.35,softGlow,false);
    }
    for(const z of [-6.6,6.3])box(g,"ceiling cross service beam",0,4.25,z,19,.16,.22,brushed,false);
    // The first-room equation console is integrated into the right control bay.
-   box(g,"security console wall backing",9.45,1.65,.15,.22,2.4,2.5,graphite);
-   box(g,"security console display recess",9.31,1.83,.15,.08,1.18,1.72,screen,false);
-   box(g,"security console bezel",9.25,1.83,.15,.06,1.34,1.9,brushed,false);
-   for(const z of [-.42,.15,.72])box(g,"security console status key",9.19,1.12,z,.08,.12,.12,softGlow,false);
-   interactive("puzzle-0","GÜVENLİK KONSOLU",8.25,.15,"terminal");
+   box(g,"security console wall backing",8.25,1.65,-.56,1.95,2.4,.18,graphite);
+   box(g,"security console display recess",8.25,1.83,-.445,1.7,1.18,.045,screen,false);
+   box(g,"security console bezel",8.25,1.83,-.405,1.86,1.34,.06,brushed,false);
+   for(const x of [7.7,8.25,8.8])box(g,"security console status key",x,1.12,-.35,.12,.12,.08,softGlow,false);
+   interactive("puzzle-0","GÜVENLİK KONSOLU",8.25,.42,"terminal");
    // Separate wall-mounted research log station in the left bay.
-   box(g,"research log wall backing",-9.4,1.55,4.7,.2,1.9,1.65,graphite);
-   box(g,"research log display",-9.28,1.68,4.7,.055,1.15,1.28,screen,false);
-   interactive("note-0","ARAŞTIRMA DOSYASI",-8.1,4.35,"console");
+   box(g,"research log wall backing",-8.1,1.55,-.56,1.95,1.9,.18,graphite);
+   box(g,"research log display",-8.1,1.68,-.445,1.55,1.15,.045,screen,false);
+   interactive("note-0","ARAŞTIRMA DOSYASI",-8.1,.42,"console");
    for(const x of [-2.2,2.2])box(g,"north portal sensor column",x,1.25,-7.55,.16,2.5,.22,brushed);
    box(g,"north portal security scanner",0,2.28,-7.5,3.8,.16,.24,graphite,false);
    box(g,"portal scan line",0,2.18,-7.34,3.3,.025,.035,softGlow,false);
