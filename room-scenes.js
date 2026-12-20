@@ -46,7 +46,7 @@ export function buildRoom(index){
  for(const x of [-2,2])box(g,"door frame",x,1,-7.72,.16,2.15,.3,metal);
  box(g,"door header",0,2.08,-7.72,4.15,.18,.3,metal);
  box(g,"exit indicator",0,1.88,-7.48,1.8,.08,.05,glow,false);
- label(g,codes[index]+" / RESEARCH WING",0,2.04,7.45);
+ label(g,codes[index]+" / RESEARCH WING",0,index===0?.025:2.04,7.45);
  // architectural ceiling beams and floor panel joints
  for(let x=-9;x<=9;x+=3)box(g,"ceiling beam",x,roomHeight-.22,0,.11,.16,15,metal,false);
  for(let z=-6;z<=6;z+=2)box(g,"floor expansion joint",0,-.008,z,21,.012,.018,dark,false);
@@ -171,14 +171,14 @@ export function buildRoom(index){
    }
    for(const z of [-6.6,6.3])box(g,"ceiling cross service beam",0,4.25,z,19,.16,.22,brushed,false);
    // The first-room equation console is integrated into the right control bay.
-   box(g,"security console wall backing",8.25,1.65,-.56,1.95,2.4,.18,graphite);
-   box(g,"security console display recess",8.25,1.83,-.445,1.7,1.18,.045,screen,false);
-   box(g,"security console bezel",8.25,1.83,-.405,1.86,1.34,.06,brushed,false);
-   for(const x of [7.7,8.25,8.8])box(g,"security console status key",x,1.12,-.35,.12,.12,.08,softGlow,false);
+   box(g,"security console wall backing",8.25,1.65,-.17,1.95,2.4,.18,graphite);
+   box(g,"security console display recess",8.25,1.83,-.055,1.7,1.18,.045,screen,false);
+   box(g,"security console bezel",8.25,1.83,-.015,1.86,1.34,.06,brushed,false);
+   for(const x of [7.7,8.25,8.8])box(g,"security console status key",x,1.12,.04,.12,.12,.08,softGlow,false);
    interactive("puzzle-0","GÜVENLİK KONSOLU",8.25,.42,"terminal");
    // Separate wall-mounted research log station in the left bay.
-   box(g,"research log wall backing",-8.1,1.55,-.56,1.95,1.9,.18,graphite);
-   box(g,"research log display",-8.1,1.68,-.445,1.55,1.15,.045,screen,false);
+   box(g,"research log wall backing",-8.1,1.55,-.17,1.95,1.9,.18,graphite);
+   box(g,"research log display",-8.1,1.68,-.055,1.55,1.15,.045,screen,false);
    interactive("note-0","ARAŞTIRMA DOSYASI",-8.1,.42,"console");
    for(const x of [-2.2,2.2])box(g,"north portal sensor column",x,1.25,-7.55,.16,2.5,.22,brushed);
    box(g,"north portal security scanner",0,2.28,-7.5,3.8,.16,.24,graphite,false);
