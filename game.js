@@ -3,12 +3,18 @@ import { buildRoom, ROOM_COUNT } from "./room-scenes.js";
 import { story, questions } from "./puzzle-data.js";
 import { startAudio, setAmbience, playCue, toggleAudio, getVolume, setVolume, isMuted } from "./audio-system.js";
 import { addModel } from "./model-decor.js";
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+import { createMovement } from "./fps-movement.js";
 const $=id=>document.getElementById(id),world=$("world");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101820);scene.fog=new THREE.Fog(0x101820,35,70);
-const camera=new THREE.OrthographicCamera(-12,12,9,-9,.1,100);
-camera.position.set(0,28,0.01);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
+const camera=new THREE.PerspectiveCamera(76,1,.1,100);
+camera.position.set(0,1.68,5.8);
+camera.rotation.order="YXZ";
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;world.appendChild(renderer.domElement);
+const controls=new PointerLockControls(camera,renderer.domElement);
+const locomotion=createMovement(camera,controls);
+let touchLook=false,touchPointer=null,touchX=0,touchY=0,yaw=0,pitch=0;
 const rooms=Array.from({length:ROOM_COUNT},(_,i)=>buildRoom(i));rooms.forEach((r,i)=>{r.group.visible=false;scene.add(r.group);});
 // Authored 3D assets complement the bespoke room architecture; procedural systems remain the fallback.
 const modelPlans=[[0,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,-2],[2.1,2.3,2.1]],[1,"GameRadyLab.fbx",[8,0,-3],[2.4,2.4,2.4]],[3,"Poroba_1.fbx",[8,0,3],[2.4,2.3,2.4]],[5,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,2],[2.0,2.2,2.0]],[8,"GameRadyLab.fbx",[8,0,3],[2.0,2.1,2.0]]];
@@ -16,12 +22,12 @@ modelPlans.forEach(([i,file,pos,size])=>addModel(rooms[i].group,file,pos,size));
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,.22,24),new THREE.MeshStandardMaterial({color:0xe8eee9,metalness:.25,roughness:.3}));body.position.y=.18;body.castShadow=true;player.add(body);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.47,.045,8,32),new THREE.MeshBasicMaterial({color:0x69d9ca}));ring.rotation.x=Math.PI/2;ring.position.y=.08;player.add(ring);
 const pointer=new THREE.Mesh(new THREE.ConeGeometry(.19,.5,3),new THREE.MeshBasicMaterial({color:0xd8a76d}));pointer.rotation.x=-Math.PI/2;pointer.position.set(0,.22,-.42);player.add(pointer);scene.add(player);
-const raycaster=new THREE.Raycaster(),pointerNdc=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();
+const raycaster=new THREE.Raycaster();raycaster.far=3.2;const centerAim=new THREE.Vector2(0,0);
 const state={room:0,solved:Array(10).fill(false),found:[],inventory:[],clues:[],completed:false,modal:false,paused:false,score:0,started:0,toastTimer:0,hintStage:0};
-const saveKey="kayip-protokol-topdown-v2",keys={},touch={};
-let currentRoom=rooms[0],targetMove=null,lastTime=0,activeTarget=null;
+const saveKey="kayip-protokol-fps-v3",keys={},touch={};
+let currentRoom=rooms[0],lastTime=0,activeTarget=null;
 
-function resize(){const w=world.clientWidth,h=world.clientHeight;if(!w||!h)return;const aspect=w/h,viewH=Math.max(17.5,22/aspect)*1.05;camera.left=-viewH*aspect/2;camera.right=viewH*aspect/2;camera.top=viewH/2;camera.bottom=-viewH/2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+function resize(){const w=world.clientWidth,h=world.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 new ResizeObserver(resize).observe(world);window.addEventListener("resize",resize);
 function addClue(title,text){if(state.clues.some(x=>x.title===title))return;state.clues.push({title,text});renderClues();save();}
 function addItem(id,name,icon="▣"){if(state.inventory.some(x=>x.id===id))return;state.inventory.push({id,name,icon});renderInventory();save();}
@@ -38,7 +44,7 @@ function updateHUD(){
  $("progress-fill").style.width=(done/10*100)+"%";$("progress-text").textContent=done+" / 10 ODA";
  $("network-status").textContent=state.completed?"PROTOKOL TAMAMLANDI":done+"/10 BÖLGE";
 }
-function setRoom(index){rooms.forEach((r,i)=>r.group.visible=i===index);state.room=index;currentRoom=rooms[index];player.position.set(0,.02,5.8);targetMove=null;activeTarget=null;setAmbience(index);const door=currentRoom.interactables.find(o=>o.userData.interactId==="door-"+index);if(state.solved[index]&&door?.userData.doorLeaves){door.userData.doorLeaves[0].position.x=-1.2;door.userData.doorLeaves[1].position.x=1.2;const status=door.children.find(o=>o.name==="door status");if(status)status.material=new THREE.MeshStandardMaterial({color:0x63d39a,emissive:0x2b9b61,emissiveIntensity:1.5});}updateHUD();save();}
+function setRoom(index){rooms.forEach((r,i)=>r.group.visible=i===index);state.room=index;currentRoom=rooms[index];camera.position.set(0,1.68,5.8);yaw=0;pitch=0;camera.rotation.set(0,0,0);locomotion.rebuild(currentRoom.group);locomotion.reset();activeTarget=null;setAmbience(index);const door=currentRoom.interactables.find(o=>o.userData.interactId==="door-"+index);if(state.solved[index]&&door?.userData.doorLeaves){door.userData.doorLeaves[0].position.x=-1.2;door.userData.doorLeaves[1].position.x=1.2;const status=door.children.find(o=>o.name==="door status");if(status)status.material=new THREE.MeshStandardMaterial({color:0x63d39a,emissive:0x2b9b61,emissiveIntensity:1.5});}updateHUD();save();}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.remove("hidden");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add("hidden"),2500);}
 function openModal(kicker,title,html){state.modal=true;targetMove=null;$("modal-kicker").textContent=kicker;$("modal-title").textContent=title;$("modal-content").innerHTML=html;$("modal").classList.remove("hidden");}
 function closeModal(){state.modal=false;$("modal").classList.add("hidden");}
@@ -87,13 +93,15 @@ function interact(id){
  if(id.startsWith("puzzle-")){if(state.solved[state.room]){openModal("MEKANİZMA","Sistem etkin",'<p class="modal-copy">Bu bölümün doğrulaması tamamlandı. Çıkış kapısına ilerle.</p>');return;}openPuzzle();return;}
  if(id.startsWith("door-")){if(!state.solved[state.room]){openModal("GÜVENLİK KAPISI","ERİŞİM REDDEDİLDİ",'<p class="modal-copy">Kapı kilidi hâlâ aktif. Önce bu odanın matematiksel mekanizmasını çözmelisin.</p>');return;}if(state.room<9){playCue("door");setRoom(state.room+1);toast("SEKTÖR "+rooms[state.room].code+" · ERİŞİM SAĞLANDI");}else showEnding();return;}
 }
-function nearestTarget(){let best=null,dist=2.2;for(const o of currentRoom.interactables){const p=new THREE.Vector3();o.getWorldPosition(p);const d=Math.hypot(p.x-player.position.x,p.z-player.position.z);if(d<dist){dist=d;best=o;}}return best;}
-function updateInteraction(){const o=nearestTarget();activeTarget=o;if(o){$("interaction-text").textContent=o.userData.label;$("interaction").classList.remove("hidden");}else $("interaction").classList.add("hidden");}
-function blocked(x,z){if(Math.abs(x)>10.15||Math.abs(z)>7.15)return true;for(const b of currentRoom.colliders){const nx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2)),nz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));if((x-nx)**2+(z-nz)**2<.42**2)return true;}return false;}
-function move(dt){if(state.modal||state.paused||$("game-screen").classList.contains("hidden"))return;let x=(keys.KeyD||keys.ArrowRight||touch.right?1:0)-(keys.KeyA||keys.ArrowLeft||touch.left?1:0),z=(keys.KeyS||keys.ArrowDown||touch.down?1:0)-(keys.KeyW||keys.ArrowUp||touch.up?1:0);if(targetMove){const dx=targetMove.x-player.position.x,dz=targetMove.z-player.position.z,len=Math.hypot(dx,dz);if(len<.18)targetMove=null;else{x=dx/len;z=dz/len;}}const len=Math.hypot(x,z);if(len){x/=len;z/=len;const step=3.7*dt,n=Math.max(1,Math.ceil(step/.08));for(let j=0;j<n;j++){const nx=player.position.x+x*step/n,nz=player.position.z+z*step/n;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;}player.rotation.y=Math.atan2(x,-z);if(targetMove&&Math.hypot(targetMove.x-player.position.x,targetMove.z-player.position.z)<.2)targetMove=null;}}
+function aimedTarget(){
+ raycaster.setFromCamera(centerAim,camera);
+ const hits=raycaster.intersectObjects(currentRoom.interactables,true);
+ for(const hit of hits){let node=hit.object;while(node&&node!==currentRoom.group&&!node.userData.interactId)node=node.parent;if(node?.userData.interactId&&hit.distance<=3.2)return node;}
+ return null;
+}
+function updateInteraction(){const o=aimedTarget();activeTarget=o;if(o){$("interaction-text").textContent=o.userData.label;$("interaction").classList.remove("hidden");}else $("interaction").classList.add("hidden");}
+function move(dt){if(state.modal||state.paused||$("game-screen").classList.contains("hidden")||(!controls.isLocked&&!touchLook))return;const input={...keys,KeyW:keys.KeyW||touch.up,KeyA:keys.KeyA||touch.left,KeyS:keys.KeyS||touch.down,KeyD:keys.KeyD||touch.right};locomotion.update(dt,input);camera.position.y=1.68;}
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000||0,.04);lastTime=t;move(dt);currentRoom.group.traverse(o=>{if(o.userData.spin)o.rotation.y+=dt*.42;if(o.userData.pulse&&o.material)o.material.emissiveIntensity=1.1+Math.sin(t*.004)*.8;});const door=currentRoom.interactables.find(o=>o.userData.interactId==="door-"+state.room);if(door?.userData.doorOpenAt&&door.userData.doorLeaves){const k=Math.min((performance.now()-door.userData.doorOpenAt)/720,1);door.userData.doorLeaves[0].position.x=-.52-.68*k;door.userData.doorLeaves[1].position.x=.52+.68*k;if(k>=1)door.userData.doorOpenAt=0;}updateInteraction();renderer.render(scene,camera);}
-function screenToWorld(e){const rect=renderer.domElement.getBoundingClientRect();pointerNdc.x=((e.clientX-rect.left)/rect.width)*2-1;pointerNdc.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointerNdc,camera);if(raycaster.ray.intersectPlane(floorPlane,hitPoint))return hitPoint.clone();return null;}
-renderer.domElement.addEventListener("pointerdown",e=>{if(state.modal)return;const pt=screenToWorld(e);if(!pt)return;const target=nearestTarget();if(target){const pos=new THREE.Vector3();target.getWorldPosition(pos);if(Math.hypot(pos.x-player.position.x,pos.z-player.position.z)<2.2&&Math.hypot(pos.x-pt.x,pos.z-pt.z)<1.8){interact(target.userData.interactId);return;}}targetMove={x:THREE.MathUtils.clamp(pt.x,-9.5,9.5),z:THREE.MathUtils.clamp(pt.z,-6.5,6.5)};});
 function showMap(){const html=rooms.map((r,i)=>'<button class="map-row" data-room="'+i+'" '+(i>0&&!state.solved[i-1]?"disabled":"")+'><span>'+(i+1)+". "+r.name+'</span><small>'+(state.solved[i]?"TAMAMLANDI":i===state.room?"MEVCUT BÖLGE":i>state.room?"KİLİTLİ":"ERİŞİLEBİLİR")+'</small></button>').join("");openModal("TESİS PLANI","10 BÖLÜMLÜ ARAŞTIRMA KOMPLEKSİ",'<div class="map-list">'+html+'</div>');document.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.room);if(n===0||state.solved[n-1]){setRoom(n);closeModal();}});}
 function showJournal(){openModal("ARAŞTIRMA KAYITLARI","SAHA GÜNLÜĞÜ",state.clues.map(c=>'<div class="clue"><small>'+c.title+'</small>'+c.text+'</div>').join("")||'<p class="modal-copy">Henüz kayıt bulunamadı.</p>');}
 function showSettings(){
@@ -107,11 +115,22 @@ function pause(){
  $("resume-game").onclick=closeModal;$("settings-open").onclick=showSettings;
  $("exit-game").onclick=()=>{save();closeModal();$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");};
 }
-function bindTouch(){document.querySelectorAll("[data-move]").forEach(b=>{const k=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false));});}
-$("start-btn").onclick=()=>{startAudio();if(!load())reset();renderInventory();renderClues();setRoom(state.room);$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");resize();};
-$("new-game-btn")?.addEventListener("click",()=>{startAudio();reset();renderInventory();renderClues();setRoom(0);$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");resize();});
+function bindTouch(){
+ document.querySelectorAll("[data-move]").forEach(b=>{const k=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false));});
+ const canvas=renderer.domElement;
+ canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&touchLook){touchPointer=e.pointerId;touchX=e.clientX;touchY=e.clientY;canvas.setPointerCapture(e.pointerId);}});
+ canvas.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&touchLook&&touchPointer===e.pointerId){const dx=e.clientX-touchX,dy=e.clientY-touchY;touchX=e.clientX;touchY=e.clientY;yaw-=dx*.004;pitch=Math.max(-1.25,Math.min(1.25,pitch-dy*.004));camera.rotation.set(pitch,yaw,0);}});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>canvas.addEventListener(ev,()=>{touchPointer=null;}));
+ canvas.addEventListener("click",()=>{if(!touchLook&&!controls.isLocked&&matchMedia("(pointer:fine)").matches)controls.lock();});
+}
+function enterTouchMode(){touchLook=true;$("lock-screen").classList.add("hidden");}
+controls.addEventListener("lock",()=>{$("lock-screen").classList.add("hidden");});
+controls.addEventListener("unlock",()=>{if(!$("game-screen").classList.contains("hidden")&&!state.modal)$("lock-screen").classList.remove("hidden");});
+
+$("start-btn").onclick=()=>{startAudio();if(!load())reset();renderInventory();renderClues();$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");setRoom(state.room);$("lock-screen").classList.remove("hidden");resize();};
+$("new-game-btn")?.addEventListener("click",()=>{startAudio();reset();renderInventory();renderClues();$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");setRoom(0);$("lock-screen").classList.remove("hidden");resize();});
 $("modal-close").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
 $("journal-btn").onclick=showJournal;$("map-btn").onclick=showMap;$("pause-btn").onclick=pause;$("sound-btn")?.addEventListener("click",()=>{$("sound-btn").textContent=toggleAudio()?"SES AÇIK":"SES KAPALI";startAudio();});
 window.addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&activeTarget&&!state.modal)interact(activeTarget.userData.interactId);if(e.code==="Escape"&&state.modal)closeModal();else if(e.code==="Escape"&&!state.modal)pause();});
 window.addEventListener("keyup",e=>keys[e.code]=false);window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);Object.keys(touch).forEach(k=>touch[k]=false);});
-try{if(localStorage.getItem(saveKey))$("start-btn").innerHTML="KALDIĞIN YERDEN DEVAM ET <span>↗</span>";}catch(e){}bindTouch();currentRoom=rooms[0];rooms[0].group.visible=true;player.position.set(0,.02,5.8);updateHUD();renderInventory();renderClues();resize();requestAnimationFrame(animate);
+try{if(localStorage.getItem(saveKey))$("start-btn").innerHTML="KALDIĞIN YERDEN DEVAM ET <span>↗</span>";}catch(e){}bindTouch();currentRoom=rooms[0];rooms[0].group.visible=true;camera.position.set(0,1.68,5.8);locomotion.rebuild(currentRoom.group);updateHUD();renderInventory();renderClues();resize();$("touch-mode-btn").onclick=enterTouchMode;$("lock-screen").addEventListener("click",e=>{if(e.target===$("lock-screen")){if(matchMedia("(pointer:fine)").matches)controls.lock();}});requestAnimationFrame(animate);
