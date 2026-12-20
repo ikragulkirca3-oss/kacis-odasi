@@ -27,6 +27,23 @@ export function createMovement(camera, controls) {
     }
     return false;
   }
+  // If a spawn or a moving door leaves the player slightly intersecting a
+  // collider, permit only steps that reduce the overlap until the player is free.
+  function overlapDepth(x,z) {
+    let depth=0;
+    for(const b of boxes) {
+      const left=b.min.x-radius,right=b.max.x+radius;
+      const back=b.min.z-radius,front=b.max.z+radius;
+      if(x>left&&x<right&&z>back&&z<front) {
+        depth+=Math.min(x-left,right-x,z-back,front-z);
+      }
+    }
+    return depth;
+  }
+  function canStep(nx,nz,ox,oz) {
+    if(!blocked(nx,nz)) return true;
+    return blocked(ox,oz)&&overlapDepth(nx,nz)<overlapDepth(ox,oz)-.0001;
+  }
   function update(dt, keys) {
     const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
     const r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
