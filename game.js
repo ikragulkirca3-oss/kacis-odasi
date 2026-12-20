@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { buildRoom, ROOM_COUNT } from "./room-scenes.js";
+import { startAudio, setAmbience, playCue, toggleAudio } from "./audio-system.js";
+import { addModel } from "./model-decor.js";
 const $=id=>document.getElementById(id),world=$("world");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101820);scene.fog=new THREE.Fog(0x101820,35,70);
 const camera=new THREE.OrthographicCamera(-12,12,9,-9,.1,100);
@@ -7,6 +9,9 @@ camera.position.set(0,28,0.01);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;world.appendChild(renderer.domElement);
 const rooms=Array.from({length:ROOM_COUNT},(_,i)=>buildRoom(i));rooms.forEach((r,i)=>{r.group.visible=false;scene.add(r.group);});
+// Authored 3D assets complement the bespoke room architecture; procedural systems remain the fallback.
+const modelPlans=[[0,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,-2],[2.1,2.3,2.1]],[1,"GameRadyLab.fbx",[8,0,-3],[2.4,2.4,2.4]],[3,"Poroba_1.fbx",[8,0,3],[2.4,2.3,2.4]],[5,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,2],[2.0,2.2,2.0]],[8,"GameRadyLab.fbx",[8,0,3],[2.0,2.1,2.0]]];
+modelPlans.forEach(([i,file,pos,size])=>addModel(rooms[i].group,file,pos,size));
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,.22,24),new THREE.MeshStandardMaterial({color:0xe8eee9,metalness:.25,roughness:.3}));body.position.y=.18;body.castShadow=true;player.add(body);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.47,.045,8,32),new THREE.MeshBasicMaterial({color:0x69d9ca}));ring.rotation.x=Math.PI/2;ring.position.y=.08;player.add(ring);
 const pointer=new THREE.Mesh(new THREE.ConeGeometry(.19,.5,3),new THREE.MeshBasicMaterial({color:0xd8a76d}));pointer.rotation.x=Math.PI/2;pointer.rotation.z=Math.PI;pointer.position.set(0,.22,-.42);player.add(pointer);scene.add(player);
@@ -55,12 +60,12 @@ function updateHUD(){
  $("progress-fill").style.width=(done/10*100)+"%";$("progress-text").textContent=done+" / 10 ODA";
  $("network-status").textContent=state.completed?"PROTOKOL TAMAMLANDI":done+"/10 BÖLGE";
 }
-function setRoom(index){rooms.forEach((r,i)=>r.group.visible=i===index);state.room=index;currentRoom=rooms[index];player.position.set(0,.02,5.8);targetMove=null;activeTarget=null;updateHUD();save();}
+function setRoom(index){rooms.forEach((r,i)=>r.group.visible=i===index);state.room=index;currentRoom=rooms[index];player.position.set(0,.02,5.8);targetMove=null;activeTarget=null;setAmbience(index);updateHUD();save();}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.remove("hidden");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add("hidden"),2500);}
 function openModal(kicker,title,html){state.modal=true;targetMove=null;$("modal-kicker").textContent=kicker;$("modal-title").textContent=title;$("modal-content").innerHTML=html;$("modal").classList.remove("hidden");}
 function closeModal(){state.modal=false;$("modal").classList.add("hidden");}
 function openDocument(id){
- const entry=story[state.room];if(!state.found.includes(id)){state.found.push(id);state.score+=40;addClue(entry[0],entry[1]);save();}
+ playCue("note");const entry=story[state.room];if(!state.found.includes(id)){state.found.push(id);state.score+=40;addClue(entry[0],entry[1]);save();}
  openModal("TESİS ARAŞTIRMA KAYDI",entry[0],'<div class="paper"><b>GİZLİ TESİS / SAHA RAPORU</b><p>'+entry[1]+'</p><p style="text-align:right">— ARAŞTIRMA BİRİMİ</p></div><button class="modal-action" id="doc-close">KAYDI KAPAT</button>');$("doc-close").onclick=closeModal;
 }
 function inputBlock(id,placeholder="Sonucu gir"){return '<div class="answer-row"><input id="'+id+'" inputmode="decimal" autocomplete="off" placeholder="'+placeholder+'"><button id="submit-answer">ONAYLA</button></div><div id="answer-feedback" class="feedback" aria-live="polite"></div>';}
@@ -87,18 +92,18 @@ function checkAnswer(){
  else if(i===3||i===9){const stage=q.stages[state.hintStage],v=Number($("answer-input").value.trim().replace(",","."));ok=v===stage.answer;
    if(ok&&state.hintStage===0){state.hintStage=1;state.hintStage=1;const newStage=q.stages[1];$("modal-title").textContent=q.title;$("modal-content").innerHTML='<p class="modal-copy">'+q.text+'</p><div class="puzzle"><small>MEKANİZMA VERİSİ</small><strong>'+q.formula+'</strong></div><p class="stage-label">'+newStage.label+'</p>'+inputBlock("answer-input") + hintButton();setupHints();$("submit-answer").onclick=checkAnswer;$("answer-input").focus();return;}
  }else{const raw=$("answer-input").value.trim().replace(",",".");ok=i===8?(raw==="7/10"||Number(raw)===.7):Number(raw)===q.answer;}
- if(ok)successRoom();else feedback.textContent="Mekanizma doğrulanmadı. Verileri yeniden değerlendir.";
+ if(ok)successRoom();else{playCue("wrong");feedback.textContent="Mekanizma doğrulanmadı. Verileri yeniden değerlendir."; }
 }
 function successRoom(){
  const i=state.room;if(state.solved[i]){closeModal();return;}
- state.solved[i]=true;state.score+=250;addItem("clearance-"+i,"Bölüm "+(i+1)+" erişim verisi","◆");addClue("Bölüm "+(i+1)+" doğrulandı",questions[i].title+" mekanizması başarıyla çalıştırıldı.");save();updateHUD();closeModal();toast("DOĞRULAMA BAŞARILI · ÇIKIŞ KİLİDİ SERBEST");
+ state.solved[i]=true;state.score+=250;playCue("success");const door=currentRoom.interactables.find(o=>o.userData.interactId==="door-"+i);if(door?.userData.doorLeaves){door.userData.doorLeaves[0].position.x=-1.2;door.userData.doorLeaves[1].position.x=1.2;}addItem("clearance-"+i,"Bölüm "+(i+1)+" erişim verisi","◆");addClue("Bölüm "+(i+1)+" doğrulandı",questions[i].title+" mekanizması başarıyla çalıştırıldı.");save();updateHUD();closeModal();toast("DOĞRULAMA BAŞARILI · ÇIKIŞ KİLİDİ SERBEST");
  if(i===9){state.completed=true;save();setTimeout(showEnding,450);}
 }
 function showEnding(){openModal("ANA PROTOKOL / TAMAMLANDI","Tesisten çıkış sağlandı",'<div class="paper"><b>SON ARAŞTIRMA KAYDI</b><p>Tesisin güvenlik protokolü, on ayrı matematiksel doğrulamayla yeniden kuruldu. Kayıp kayıtlar kurtarıldı ve ana çıkış açıldı.</p><p>Bu kez sistemi yalnızca yeniden başlatmadın; tesisin geçmişini de ortaya çıkardın.</p></div><p class="modal-copy">Tamamlanan oda: 10 / 10 · Puan: '+state.score+'</p><button class="modal-action" id="ending-home">ANA MENÜYE DÖN</button>');$("ending-home").onclick=()=>{closeModal();$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");};}
 function interact(id){
- if(id.startsWith("note-")){openDocument(id);return;}
+ playCue("click");if(id.startsWith("note-")){openDocument(id);return;}
  if(id.startsWith("puzzle-")){if(state.solved[state.room]){openModal("MEKANİZMA","Sistem etkin",'<p class="modal-copy">Bu bölümün doğrulaması tamamlandı. Çıkış kapısına ilerle.</p>');return;}openPuzzle();return;}
- if(id.startsWith("door-")){if(!state.solved[state.room]){openModal("GÜVENLİK KAPISI","ERİŞİM REDDEDİLDİ",'<p class="modal-copy">Kapı kilidi hâlâ aktif. Önce bu odanın matematiksel mekanizmasını çözmelisin.</p>');return;}if(state.room<9){setRoom(state.room+1);toast("SEKTÖR "+rooms[state.room].code+" · ERİŞİM SAĞLANDI");}else showEnding();return;}
+ if(id.startsWith("door-")){if(!state.solved[state.room]){openModal("GÜVENLİK KAPISI","ERİŞİM REDDEDİLDİ",'<p class="modal-copy">Kapı kilidi hâlâ aktif. Önce bu odanın matematiksel mekanizmasını çözmelisin.</p>');return;}if(state.room<9){playCue("door");setRoom(state.room+1);toast("SEKTÖR "+rooms[state.room].code+" · ERİŞİM SAĞLANDI");}else showEnding();return;}
 }
 function nearestTarget(){let best=null,dist=2.2;for(const o of currentRoom.interactables){const p=new THREE.Vector3();o.getWorldPosition(p);const d=Math.hypot(p.x-player.position.x,p.z-player.position.z);if(d<dist){dist=d;best=o;}}return best;}
 function updateInteraction(){const o=nearestTarget();activeTarget=o;if(o){$("interaction-text").textContent=o.userData.label;$("interaction").classList.remove("hidden");}else $("interaction").classList.add("hidden");}
@@ -111,10 +116,10 @@ function showMap(){const html=rooms.map((r,i)=>'<button class="map-row" data-roo
 function showJournal(){openModal("ARAŞTIRMA KAYITLARI","SAHA GÜNLÜĞÜ",state.clues.map(c=>'<div class="clue"><small>'+c.title+'</small>'+c.text+'</div>').join("")||'<p class="modal-copy">Henüz kayıt bulunamadı.</p>');}
 function pause(){openModal("SİSTEM DURAKLATILDI","GÖREV MENÜSÜ",'<p class="modal-copy">İlerlemen otomatik olarak kaydediliyor.</p><button id="resume-game" class="modal-action">GÖREVE DÖN</button><button id="exit-game" class="modal-action">ANA MENÜ</button>');$("resume-game").onclick=closeModal;$("exit-game").onclick=()=>{save();closeModal();$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");};}
 function bindTouch(){document.querySelectorAll("[data-move]").forEach(b=>{const k=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false));});}
-$("start-btn").onclick=()=>{if(!load())reset();renderInventory();renderClues();setRoom(state.room);$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");resize();};
-$("new-game-btn")?.addEventListener("click",()=>{reset();renderInventory();renderClues();setRoom(0);$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");resize();});
+$("start-btn").onclick=()=>{startAudio();if(!load())reset();renderInventory();renderClues();setRoom(state.room);$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");resize();};
+$("new-game-btn")?.addEventListener("click",()=>{startAudio();reset();renderInventory();renderClues();setRoom(0);$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");resize();});
 $("modal-close").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
-$("journal-btn").onclick=showJournal;$("map-btn").onclick=showMap;$("pause-btn").onclick=pause;
+$("journal-btn").onclick=showJournal;$("map-btn").onclick=showMap;$("pause-btn").onclick=pause;$("sound-btn")?.addEventListener("click",()=>{$("sound-btn").textContent=toggleAudio()?"SES AÇIK":"SES KAPALI";startAudio();});
 window.addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&activeTarget&&!state.modal)interact(activeTarget.userData.interactId);if(e.code==="Escape"&&state.modal)closeModal();else if(e.code==="Escape"&&!state.modal)pause();});
 window.addEventListener("keyup",e=>keys[e.code]=false);window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);Object.keys(touch).forEach(k=>touch[k]=false);});
 bindTouch();setRoom(0);renderInventory();renderClues();resize();requestAnimationFrame(animate);
