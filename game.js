@@ -15,7 +15,7 @@ const modelPlans=[[0,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,-2],[2.1,2.
 modelPlans.forEach(([i,file,pos,size])=>addModel(rooms[i].group,file,pos,size));
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,.22,24),new THREE.MeshStandardMaterial({color:0xe8eee9,metalness:.25,roughness:.3}));body.position.y=.18;body.castShadow=true;player.add(body);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.47,.045,8,32),new THREE.MeshBasicMaterial({color:0x69d9ca}));ring.rotation.x=Math.PI/2;ring.position.y=.08;player.add(ring);
-const pointer=new THREE.Mesh(new THREE.ConeGeometry(.19,.5,3),new THREE.MeshBasicMaterial({color:0xd8a76d}));pointer.rotation.x=Math.PI/2;pointer.rotation.z=Math.PI;pointer.position.set(0,.22,-.42);player.add(pointer);scene.add(player);
+const pointer=new THREE.Mesh(new THREE.ConeGeometry(.19,.5,3),new THREE.MeshBasicMaterial({color:0xd8a76d}));pointer.rotation.x=-Math.PI/2;pointer.position.set(0,.22,-.42);player.add(pointer);scene.add(player);
 const raycaster=new THREE.Raycaster(),pointerNdc=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();
 const state={room:0,solved:Array(10).fill(false),found:[],inventory:[],clues:[],completed:false,modal:false,paused:false,score:0,started:0,toastTimer:0,hintStage:0};
 const saveKey="kayip-protokol-topdown-v2",keys={},touch={};
