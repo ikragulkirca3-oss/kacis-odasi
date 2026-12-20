@@ -59,8 +59,8 @@ export function createMovement(camera, controls) {
     const distance=speed*dt, steps=Math.max(1,Math.ceil(distance/.08));
     for(let i=0;i<steps;i++){
       const dx=direction.x*distance/steps, dz=direction.z*distance/steps;
-      if(!blocked(camera.position.x+dx,camera.position.z)) camera.position.x+=dx;
-      if(!blocked(camera.position.x,camera.position.z+dz)) camera.position.z+=dz;
+      if(canStep(camera.position.x+dx,camera.position.z,camera.position.x,camera.position.z)) camera.position.x+=dx;
+      if(canStep(camera.position.x,camera.position.z+dz,camera.position.x,camera.position.z)) camera.position.z+=dz;
     }
     camera.position.y=height;
   }
