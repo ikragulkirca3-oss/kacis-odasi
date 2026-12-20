@@ -40,7 +40,7 @@
         
         <div class="room-tag"><span></span><div><b id="sector-label">SEKTÖR A-01</b><small>KEŞİF ALANI</small></div></div>
         <div id="interaction" class="interaction hidden"><kbd>E</kbd><span id="interaction-text">İNCELE</span></div>
-        <div class="bottom-hint">W A S D / OKLAR <i>HAREKET</i><span>TIKLA <i>YÜRÜ</i></span><kbd>E</kbd><i>ETKİLEŞİM</i><kbd>ESC</kbd><i>MENÜ</i></div><div class="touch-pad" aria-label="Dokunmatik hareket kontrolleri"><button data-move="up" aria-label="Yukarı">▲</button><div><button data-move="left" aria-label="Sola">◀</button><button data-move="down" aria-label="Aşağı">▼</button><button data-move="right" aria-label="Sağa">▶</button></div></div>
+        <div class="bottom-hint">W A S D <i>HAREKET</i><span>FARE <i>BAKIŞ</i></span><kbd>E</kbd><i>ETKİLEŞİM</i><kbd>ESC</kbd><i>MENÜ</i></div><button id="touch-interact" class="touch-interact">ETKİLEŞİM</button><div class="touch-pad" aria-label="Dokunmatik hareket kontrolleri"><button data-move="up" aria-label="Yukarı">▲</button><div><button data-move="left" aria-label="Sola">◀</button><button data-move="down" aria-label="Aşağı">▼</button><button data-move="right" aria-label="Sağa">▶</button></div></div>
         <div id="toast" class="toast hidden"></div>
       </div>
       <aside class="side-hud">
@@ -56,6 +56,7 @@
     <article class="modal-card"><button id="modal-close" class="modal-x" aria-label="Kapat">×</button><label id="modal-kicker">ETKİLEŞİM</label><h2 id="modal-title">Nesne</h2><div id="modal-content"></div></article>
   </div>
 
+  <div id="lock-screen" class="lock-screen hidden"><div><span class="lock-icon">⌖</span><h2>KEŞFE HAZIR MISIN?</h2><p>Bilgisayarda fareyle bakış kontrolünü etkinleştir. Tabletinde dokunmatik modu kullan.</p><button id="resume-pointer" class="primary">FARE KONTROLÜNÜ ETKİNLEŞTİR</button><button id="touch-mode-btn" class="secondary">DOKUNMATİK MOD</button></div></div>
   <script type="module" src="game.js"></script>
 </body>
 </html>
