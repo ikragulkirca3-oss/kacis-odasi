@@ -9,7 +9,7 @@ export function createMovement(camera, controls) {
     group.updateMatrixWorld(true);
     boxes=[];
     group.traverse(o=>{
-      if(!o.isMesh || !o.geometry) return;
+      if(!o.isMesh || !o.geometry || o.userData.noCollision) return;
       for(let p=o;p;p=p.parent) if(p.name==="architectural-finish") return;
       const b=new THREE.Box3().setFromObject(o);
       // Only solid objects intersecting the player's body; ignore floor and labels.
@@ -39,7 +39,7 @@ export function createMovement(camera, controls) {
     speed+= (target-speed)*(1-Math.exp(-dt*12));
     if(!moving) return;
     // Small substeps prevent tunnelling; axis separation allows wall sliding.
-    const distance=speed*dt, steps=Math.max(1,Math.ceil(distance/.12));
+    const distance=speed*dt, steps=Math.max(1,Math.ceil(distance/.08));
     for(let i=0;i<steps;i++){
       const dx=direction.x*distance/steps, dz=direction.z*distance/steps;
       if(!blocked(camera.position.x+dx,camera.position.z)) camera.position.x+=dx;
@@ -47,5 +47,5 @@ export function createMovement(camera, controls) {
     }
     camera.position.y=height;
   }
-  return {rebuild,update,reset(){speed=0;}};
+  return {rebuild,update,reset(){speed=0;},getColliderCount(){return boxes.length;}};
 }
