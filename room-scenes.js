@@ -49,6 +49,11 @@ export function buildRoom(index){
      box(root,"machine base",0,.45,0,1.8,.9,1.5,dark);cyl(root,"mechanism",0,1.25,0,.62,.8,metal,32);torus(root,0,1.68,0,.66,.07,glow);cyl(root,"control hub",0,1.72,0,.18,.12,accent);
    }else if(style==="tank"){
      cyl(root,"mixing vessel",0,1,0,.62,1.8,glass,32);cyl(root,"tank collar",0,1.85,0,.69,.12,metal);cyl(root,"tank foot",0,.12,0,.72,.2,metal);box(root,"level display",.72,1.2,0,.12,.65,.15,glow);
+   }else if(style==="door"){
+     const left=box(root,"sliding security leaf left",-.52,1,0,1.02,2,.2,metal),right=box(root,"sliding security leaf right",.52,1,0,1.02,2,.2,metal);
+     box(root,"door warning stripe",0,1.8,.13,1.7,.08,.05,glow);
+     box(root,"door status",0,1.35,.14,.16,.16,.05,mat(0xc84e4e,.2,.3,0xc84e4e));
+     root.userData.doorLeaves=[left,right];
    }else if(style==="mirror"){
      box(root,"optical pedestal",0,.35,0,1.2,.7,.8,dark);box(root,"mirror assembly",0,1.55,0,.18,2.2,1.55,glass);box(root,"mirror edge",0,1.55,.79,.25,2.3,.06,metal);
    }else if(style==="lever"){
@@ -113,7 +118,7 @@ export function buildRoom(index){
    for(const x of [-8,-4,4,8])box(g,"final panoramic display",x,2.3,-7.45,3.2,1.3,.08,glow);
    interactive("puzzle-9","ANA KONTROL PANELİ",0,-5,"terminal");interactive("note-9","SON ARAŞTIRMA KAYDI",-9,-6,"console");
  }
- interactive("door-"+index,"BÖLÜM ÇIKIŞ KAPISI",0,-7,"console");
+ interactive("door-"+index,"BÖLÜM ÇIKIŞ KAPISI",0,-7,"door");
  return {group:g,colliders,interactables,name:names[index],code:codes[index]};
 }
 export const ROOM_COUNT=10;
