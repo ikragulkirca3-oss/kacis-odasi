@@ -85,9 +85,9 @@ function makeLamp(parent,x,z) {
 }
 function makeRoomBase(group, accent=0x9fc6ac) {
   dressRoom(group,mats,accent===0x9fc6ac?1:accent===0x8db2c9?2:3);
-  const floorMat=new THREE.MeshStandardMaterial({color:0x39434a,roughness:.82,map:mats.floor.map});
+  const floorMat=new THREE.MeshStandardMaterial({color:0x39434a,roughness:.82,map:mats.floor.map,bumpMap:mats.floor.bumpMap,bumpScale:.018});
   box(group,"floor",[0,-.18,0],[18,.35,14],floorMat);
-  const wallMat=new THREE.MeshStandardMaterial({color:0x303b43,roughness:.88,map:mats.wall.map});
+  const wallMat=new THREE.MeshStandardMaterial({color:0x303b43,roughness:.88,map:mats.wall.map,bumpMap:mats.wall.bumpMap,bumpScale:.012});
   box(group,"left wall",[-9,2,0],[.35,4.4,14],wallMat);
   box(group,"right wall",[9,2,0],[.35,4.4,14],wallMat);
   box(group,"front wall",[0,2,7],[18,4.4,.35],wallMat);
@@ -304,7 +304,7 @@ function showDocument(id){
 function puzzle(id,title,description,sequence,answer,success,stage=0){
   const steps=challenges[id]||[{title,description,sequence,answer,hint:"Verileri yeniden incele."}];
   const step=steps[stage];
-  openModal("MATEMATİKSEL DOĞRULAMA / "+(stage+1)+" OF "+steps.length,step.title,
+  openModal("MATEMATİKSEL DOĞRULAMA / "+(stage+1)+" / "+steps.length,step.title,
     '<p class="modal-copy">'+step.description+'</p><div class="puzzle"><small>ŞİFRELEME VERİSİ</small><strong>'+step.sequence+'</strong><small>SONUCU GİR</small></div><div class="answer-row"><input id="puzzle-answer" inputmode="decimal" autocomplete="off" placeholder="Cevap"><button id="puzzle-submit">ONAYLA</button></div><div id="puzzle-feedback" class="feedback" aria-live="polite"></div><button id="puzzle-hint" class="modal-action">İPUCU İSTE</button>');
   const check=()=>{
     const val=$("puzzle-answer").value.trim().replace(",",".");
@@ -415,7 +415,7 @@ $("resume-pointer").onclick=requestLock;
 $("modal-close").onclick=()=>{state.paused=false;closeModal();};
 $("modal").addEventListener("click",e=>{if(e.target===$("modal")){state.paused=false;closeModal();}});
 $("journal-btn").onclick=showJournal;$("map-btn").onclick=showMap;$("pause-btn").onclick=pauseGame;
-renderer.domElement.addEventListener("click",()=>{if(!state.modal&&!controls.isLocked&& !$("title-screen").classList.contains("hidden"))return;if(!state.modal&&!controls.isLocked)requestLock();});
+renderer.domElement.addEventListener("click",()=>{if(!state.modal&&!controls.isLocked&&$("title-screen").classList.contains("hidden")&&!$("game-screen").classList.contains("hidden"))requestLock();});
 window.addEventListener("keydown",e=>{
   keys[e.code]=true;
   if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
