@@ -266,8 +266,11 @@ function openModal(kicker,title,html){
   $("modal").classList.remove("hidden");$("lock-screen").classList.add("hidden");
 }
 function closeModal(){
-  state.modal=false;$("modal").classList.add("hidden");
-  if(!state.paused){$("lock-screen").classList.remove("hidden");}
+  state.modal=false;
+  $("modal").classList.add("hidden");
+  // Modal kapandıktan sonra tam ekran fare uyarısını tekrar gösterme.
+  // Oyuncu dünyaya tıkladığında Pointer Lock sessizce yeniden etkinleşir.
+  $("lock-screen").classList.add("hidden");
 }
 function requestLock(){
   $("lock-screen").classList.add("hidden");
