@@ -23,7 +23,7 @@ function cyl(g,name,x,y,z,r,h,m,segments=24){const o=new THREE.Mesh(new THREE.Cy
 function torus(g,x,y,z,r,t,m){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,64),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.userData.spin=true;g.add(o);return o;}
 function label(g,text,x,y,z,color="#eaf4f5"){const c=document.createElement("canvas");c.width=512;c.height=128;const q=c.getContext("2d");q.fillStyle="rgba(8,14,20,.88)";q.fillRect(0,0,512,128);q.strokeStyle="rgba(180,210,220,.5)";q.lineWidth=3;q.strokeRect(3,3,506,122);q.fillStyle=color;q.font="bold 34px monospace";q.textAlign="center";q.textBaseline="middle";q.fillText(text,256,65);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.58),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));o.position.set(x,y,z);o.rotation.x=-Math.PI/2;g.add(o);return o;}
 export function buildRoom(index){
- const p=palettes[index],g=new THREE.Group(),colliders=[],interactables=[];
+ const p=palettes[index],g=new THREE.Group(),colliders=[],interactables=[];\n const roomHeight=[4.5,6.8,5.2,5.6,4.1,4.6,6.0,5.0,5.8,7.4][index]||4.5;
  const wall=textured(mat(p.wall,.12,.8),"wall",.012),floor=textured(mat(p.floor,.18,.45),"floor",.02),metal=textured(mat(p.metal,.72,.34),"metal",.018),dark=textured(mat(0x171e24,.35,.72),"metal",.012),accent=mat(p.accent,.5,.3,p.glow),glow=new THREE.MeshStandardMaterial({color:p.glow,emissive:p.glow,emissiveIntensity:2.1,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:p.glow,transparent:true,opacity:.18,roughness:.12,metalness:.3});
  box(g,"architectural floor",0,-.22,0,W,.4,D,floor);
  // shared facility architecture, with an unobstructed north exit
@@ -34,7 +34,7 @@ export function buildRoom(index){
  box(g,"exit indicator",0,1.88,-7.48,1.8,.08,.05,glow,false);
  label(g,codes[index]+" / RESEARCH WING",0,2.04,7.45);
  // architectural ceiling beams and floor panel joints
- for(let x=-9;x<=9;x+=3)box(g,"ceiling beam",x,3.25,0,.11,.16,15,metal,false);
+ for(let x=-9;x<=9;x+=3)box(g,"ceiling beam",x,roomHeight-.22,0,.11,.16,15,metal,false);
  for(let z=-6;z<=6;z+=2)box(g,"floor expansion joint",0,-.008,z,21,.012,.018,dark,false);
  // wall light rails
  for(const side of [-1,1]){box(g,"wall light rail",side*10.68,1.78,0,.045,.055,12,glow,false);for(let z=-5;z<=5;z+=2)box(g,"wall panel seam",side*10.68,.75,z,.045,.035,.025,metal,false);}
