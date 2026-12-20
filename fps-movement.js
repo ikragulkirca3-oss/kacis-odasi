@@ -10,6 +10,7 @@ export function createMovement(camera, controls) {
     boxes=[];
     group.traverse(o=>{
       if(!o.isMesh || !o.geometry) return;
+      for(let p=o;p;p=p.parent) if(p.name==="architectural-finish") return;
       const b=new THREE.Box3().setFromObject(o);
       // Only solid objects intersecting the player's body; ignore floor and labels.
       if(b.isEmpty() || b.max.y<.15 || b.min.y>height || b.max.y<.35) return;
