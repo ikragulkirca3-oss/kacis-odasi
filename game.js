@@ -1,3 +1,5 @@
+import { dressRoom } from "./room-finish.js";
+import { challenges } from "./challenges.js";
 import { finishSurfaces } from "./surface-finish.js";
 import { createMovement } from "./fps-movement.js";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
@@ -82,6 +84,7 @@ function makeLamp(parent,x,z) {
   if(!flickerLight) flickerLight=light;
 }
 function makeRoomBase(group, accent=0x9fc6ac) {
+  dressRoom(group,mats,accent===0x9fc6ac?1:accent===0x8db2c9?2:3);
   const floorMat=new THREE.MeshStandardMaterial({color:0x39434a,roughness:.82,map:mats.floor.map});
   box(group,"floor",[0,-.18,0],[18,.35,14],floorMat);
   const wallMat=new THREE.MeshStandardMaterial({color:0x303b43,roughness:.88,map:mats.wall.map});
@@ -298,20 +301,23 @@ function showDocument(id){
   openModal("BULUNAN BELGE",title,'<div class="paper"><b>TESİS ARAŞTIRMA KAYDI</b>'+paragraphs+'<p style="text-align:right">— ARAŞTIRMA BİRİMİ</p></div><p class="modal-copy">Belge saha günlüğüne kaydedildi.</p><button class="modal-action" id="doc-close">BELGEYİ KAPAT</button>');
   $("doc-close").onclick=closeModal;save();
 }
-function puzzle(id,title,description,sequence,answer,success){
-  openModal("GÜVENLİK SİSTEMİ / MATEMATİKSEL DOĞRULAMA",title,
-    '<p class="modal-copy">'+description+'</p><div class="puzzle"><small>ŞİFRELEME VERİSİ</small><strong>'+sequence+'</strong><small>SONUCU GİR</small></div><div class="answer-row"><input id="puzzle-answer" inputmode="numeric" autocomplete="off" placeholder="Cevap"><button id="puzzle-submit">ONAYLA</button></div><div id="puzzle-feedback" class="feedback"></div><button id="puzzle-hint" class="modal-action">İPUCU İSTE</button>');
+function puzzle(id,title,description,sequence,answer,success,stage=0){
+  const steps=challenges[id]||[{title,description,sequence,answer,hint:"Verileri yeniden incele."}];
+  const step=steps[stage];
+  openModal("MATEMATİKSEL DOĞRULAMA / "+(stage+1)+" OF "+steps.length,step.title,
+    '<p class="modal-copy">'+step.description+'</p><div class="puzzle"><small>ŞİFRELEME VERİSİ</small><strong>'+step.sequence+'</strong><small>SONUCU GİR</small></div><div class="answer-row"><input id="puzzle-answer" inputmode="decimal" autocomplete="off" placeholder="Cevap"><button id="puzzle-submit">ONAYLA</button></div><div id="puzzle-feedback" class="feedback" aria-live="polite"></div><button id="puzzle-hint" class="modal-action">İPUCU İSTE</button>');
   const check=()=>{
     const val=$("puzzle-answer").value.trim().replace(",",".");
-    if(val===String(answer)){
-      success();closeModal();toast("DOĞRULAMA BAŞARILI · YENİ ALAN AÇILDI");
+    if(val!=="" && Number(val)===step.answer){
+      if(stage+1<steps.length){
+        puzzle(id,title,description,sequence,answer,success,stage+1);
+        $("puzzle-feedback").textContent="Önceki aşama doğrulandı. Sonraki aşamaya geçildi.";
+      }else{success();closeModal();toast("DOĞRULAMA BAŞARILI · YENİ ALAN AÇILDI");}
     }else{$("puzzle-feedback").textContent="Yanıt kabul edilmedi. Verileri yeniden incele.";}
   };
   $("puzzle-submit").onclick=check;
   $("puzzle-answer").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
-  $("puzzle-hint").onclick=()=>{
-    $("puzzle-feedback").textContent=id==="lab-terminal"?"Ardışık sayılar arasındaki farkı bul.":id==="archive-terminal"?"Her terim bir öncekinin iki katı.":"Dikdörtgenin alanı iki kenarın çarpımıdır.";
-  };
+  $("puzzle-hint").onclick=()=>{$("puzzle-feedback").textContent=step.hint;};
 }
 function interact(id){
   if(id==="lab-note"||id==="archive-note"||id==="geometry-note"){showDocument(id);return;}
