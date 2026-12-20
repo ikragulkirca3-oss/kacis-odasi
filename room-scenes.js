@@ -1,5 +1,8 @@
 import * as THREE from "three";
+import { finishSurfaces } from "./surface-finish.js";
 const W=22,D=16;
+const textureMaps=finishSurfaces({wall:mat(0xffffff),floor:mat(0xffffff),metal:mat(0xffffff),dark:mat(0xffffff),trim:mat(0xffffff)});
+function textured(m,kind,scale=.018){m.map=textureMaps[kind].map;m.bumpMap=textureMaps[kind].bump;m.bumpScale=scale;m.needsUpdate=true;return m;}
 const mat=(color,metalness=.2,roughness=.65,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.2:0});
 const palettes=[
  {wall:0xd9e0e1,floor:0x879397,metal:0x66747a,accent:0x55a8c8,glow:0x4bafdc},
@@ -21,7 +24,7 @@ function torus(g,x,y,z,r,t,m){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t
 function label(g,text,x,y,z,color="#eaf4f5"){const c=document.createElement("canvas");c.width=512;c.height=128;const q=c.getContext("2d");q.fillStyle="rgba(8,14,20,.88)";q.fillRect(0,0,512,128);q.strokeStyle="rgba(180,210,220,.5)";q.lineWidth=3;q.strokeRect(3,3,506,122);q.fillStyle=color;q.font="bold 34px monospace";q.textAlign="center";q.textBaseline="middle";q.fillText(text,256,65);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.58),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));o.position.set(x,y,z);o.rotation.x=-Math.PI/2;g.add(o);return o;}
 export function buildRoom(index){
  const p=palettes[index],g=new THREE.Group(),colliders=[],interactables=[];
- const wall=mat(p.wall,.12,.8),floor=mat(p.floor,.18,.45),metal=mat(p.metal,.72,.34),dark=mat(0x171e24,.35,.72),accent=mat(p.accent,.5,.3,p.glow),glow=new THREE.MeshStandardMaterial({color:p.glow,emissive:p.glow,emissiveIntensity:2.1,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:p.glow,transparent:true,opacity:.18,roughness:.12,metalness:.3});
+ const wall=textured(mat(p.wall,.12,.8),"wall",.012),floor=textured(mat(p.floor,.18,.45),"floor",.02),metal=textured(mat(p.metal,.72,.34),"metal",.018),dark=textured(mat(0x171e24,.35,.72),"metal",.012),accent=mat(p.accent,.5,.3,p.glow),glow=new THREE.MeshStandardMaterial({color:p.glow,emissive:p.glow,emissiveIntensity:2.1,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:p.glow,transparent:true,opacity:.18,roughness:.12,metalness:.3});
  box(g,"architectural floor",0,-.22,0,W,.4,D,floor);
  // shared facility architecture, with an unobstructed north exit
  box(g,"north wall left",-7,1,-7.9,8,2, .35,wall);box(g,"north wall right",7,1,-7.9,8,2,.35,wall);
