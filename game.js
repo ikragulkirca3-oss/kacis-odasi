@@ -205,6 +205,13 @@ function buildGeometry() {
   roomGroups.geometry=g;
 }
 buildLab();buildArchive();buildGeometry();
+// Optional imported scenery. The original interactive objects remain in place
+// so the puzzles still work if an asset or its textures cannot be loaded.
+import("./model-decor.js").then(({addModel})=>{
+  addModel(roomGroups.lab,"Laboratory_cabinet_NakedSingularity.fbx",[-7.4,0,-3.7],[1.7,2.6,1.2]);
+  addModel(roomGroups.archive,"GameRadyLab.fbx",[6.1,0,-3.8],[2.1,2.5,1.8]);
+  addModel(roomGroups.geometry,"Poroba_1.fbx",[6.2,0,-3.5],[2.1,2.3,1.8]);
+}).catch(e=>console.warn("Ek dekor yüklenemedi",e));
 for(const [id,g] of Object.entries(roomGroups)){g.visible=id==="lab";scene.add(g);}
 activeGroup=roomGroups.lab;
 const controlsHelper = new THREE.Group();scene.add(controlsHelper);
