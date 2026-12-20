@@ -1,3 +1,4 @@
+import { finishSurfaces } from "./surface-finish.js";
 import { createMovement } from "./fps-movement.js";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { PointerLockControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/PointerLockControls.js";
@@ -43,6 +44,7 @@ const mats = {
   paper:new THREE.MeshStandardMaterial({color:0xd8cfb4,roughness:1}),
   red:new THREE.MeshStandardMaterial({color:0x853e35,emissive:0x30100c,emissiveIntensity:.3})
 };
+finishSurfaces(mats);
 const roomGroups = {};
 let activeGroup = null;
 let flickerLight = null;
@@ -80,9 +82,9 @@ function makeLamp(parent,x,z) {
   if(!flickerLight) flickerLight=light;
 }
 function makeRoomBase(group, accent=0x9fc6ac) {
-  const floorMat=new THREE.MeshStandardMaterial({color:0x394640,roughness:.82});
+  const floorMat=new THREE.MeshStandardMaterial({color:0x39434a,roughness:.82,map:mats.floor.map});
   box(group,"floor",[0,-.18,0],[18,.35,14],floorMat);
-  const wallMat=new THREE.MeshStandardMaterial({color:0x293634,roughness:.9});
+  const wallMat=new THREE.MeshStandardMaterial({color:0x303b43,roughness:.88,map:mats.wall.map});
   box(group,"left wall",[-9,2,0],[.35,4.4,14],wallMat);
   box(group,"right wall",[9,2,0],[.35,4.4,14],wallMat);
   box(group,"front wall",[0,2,7],[18,4.4,.35],wallMat);
@@ -99,8 +101,8 @@ function makeRoomBase(group, accent=0x9fc6ac) {
   box(group,"back trim",[-5.1,.12,-6.78],[7.5,.22,.08],trimMat);
   box(group,"back trim",[5.1,.12,-6.78],[7.5,.22,.08],trimMat);
   for(let x of [-5.5,-1.8,1.8,5.5]) makeLamp(group,x,-1.5);
-  const ambient=new THREE.HemisphereLight(0xc6ddcf,0x1b2523,1.25); group.add(ambient);
-  const key=new THREE.DirectionalLight(0xffdfbb,1.15); key.position.set(-4,8,5); key.castShadow=true; key.shadow.mapSize.set(1024,1024); key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;group.add(key);
+  const ambient=new THREE.HemisphereLight(0xc5d9e8,0x202830,1.05); group.add(ambient);
+  const key=new THREE.DirectionalLight(0xd5e6f5,1.05); key.position.set(-4,8,5); key.castShadow=true; key.shadow.mapSize.set(1024,1024); key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;group.add(key);
   const glow=new THREE.PointLight(accent===0x9fc6ac?0x80c6a0:0x82a9d3,1.3,13,2); glow.position.set(0,2.8,-4.5);group.add(glow);
   // Ceiling beams and service conduits
   for(let x of [-7,-3.5,0,3.5,7]) box(group,"ceiling beam",[x,4.25,0],[.12,.16,13.6],mats.metal);
