@@ -17,7 +17,7 @@ const locomotion=createMovement(camera,controls);
 let touchLook=false,touchPointer=null,touchX=0,touchY=0,yaw=0,pitch=0;
 const rooms=Array.from({length:ROOM_COUNT},(_,i)=>buildRoom(i));rooms.forEach((r,i)=>{r.group.visible=false;scene.add(r.group);});
 // Authored 3D assets complement the bespoke room architecture; procedural systems remain the fallback.
-const modelPlans=[[0,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,-2],[2.1,2.3,2.1]],[1,"GameRadyLab.fbx",[8,0,-3],[2.4,2.4,2.4]],[3,"Poroba_1.fbx",[8,0,3],[2.4,2.3,2.4]],[5,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,2],[2.0,2.2,2.0]],[8,"GameRadyLab.fbx",[8,0,3],[2.0,2.1,2.0]]];
+const modelPlans=[[0,"Laboratory_cabinet_NakedSingularity.fbx",[9.25,0,5.1],[1.4,2.3,1.25]],[1,"GameRadyLab.fbx",[8,0,-3],[2.4,2.4,2.4]],[3,"Poroba_1.fbx",[8,0,3],[2.4,2.3,2.4]],[5,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,2],[2.0,2.2,2.0]],[8,"GameRadyLab.fbx",[8,0,3],[2.0,2.1,2.0]]];
 modelPlans.forEach(([i,file,pos,size])=>addModel(rooms[i].group,file,pos,size));
 const raycaster=new THREE.Raycaster();raycaster.far=3.2;const centerAim=new THREE.Vector2(0,0);
 const state={room:0,solved:Array(10).fill(false),found:[],inventory:[],clues:[],completed:false,modal:false,paused:false,score:0,started:0,toastTimer:0,hintStage:0};
