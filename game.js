@@ -126,4 +126,4 @@ $("modal-close").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e
 $("journal-btn").onclick=showJournal;$("map-btn").onclick=showMap;$("pause-btn").onclick=pause;$("sound-btn")?.addEventListener("click",()=>{$("sound-btn").textContent=toggleAudio()?"SES AÇIK":"SES KAPALI";startAudio();});
 window.addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&activeTarget&&!state.modal)interact(activeTarget.userData.interactId);if(e.code==="Escape"&&state.modal)closeModal();else if(e.code==="Escape"&&!state.modal)pause();});
 window.addEventListener("keyup",e=>keys[e.code]=false);window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);Object.keys(touch).forEach(k=>touch[k]=false);});
-bindTouch();setRoom(0);renderInventory();renderClues();resize();requestAnimationFrame(animate);
+bindTouch();currentRoom=rooms[0];rooms[0].group.visible=true;player.position.set(0,.02,5.8);updateHUD();renderInventory();renderClues();resize();requestAnimationFrame(animate);
