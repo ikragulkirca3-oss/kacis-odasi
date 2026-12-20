@@ -1,19 +1,30 @@
 # Kayıp Protokol
 
-Tarayıcı üzerinde çalışan, matematiksel düşünme ve keşif odaklı kaçış oyunu.
+**Kayıp Protokol**, Three.js ile geliştirilen, birinci şahıs kameralı 3D hikâye tabanlı matematik kaçış oyunudur.
 
-## Çalıştırma
-Projeyi GitHub Pages üzerinden yayınlamak için depo ayarlarında **Settings → Pages → Deploy from a branch → main → /(root)** seçeneğini kullan.
+## Yayınlama
+
+GitHub Pages üzerinden yayınlamak için **Settings → Pages → Deploy from a branch → main → /(root)** seçeneğini kullan.
 
 ## Kontroller
-- **WASD / yön tuşları:** Hareket
-- **E:** Yakındaki nesneyle etkileşim
-- **Fare:** Yakındaki nesneye tıklayarak inceleme
-- **H:** İpucu
-- **ESC:** Duraklatma menüsü
 
-## İlk sürüm
-Giriş Laboratuvarı; keşfedilebilir araştırma notu, sayı örüntüsü terminali, envanter, güvenlik kartı ve çıkış kapısı içerir. İlerleme tarayıcının yerel depolamasına kaydedilir.
+- **W / A / S / D:** Hareket
+- **Fare:** Etrafa bakış
+- **E:** Merkez nişangâhındaki nesneyle etkileşim
+- **ESC:** Fare kilidini bırakma / menü
+- **Ekrana tıklama:** Fare kontrolünü yeniden etkinleştirme
+
+> Birinci şahıs fare kontrolü masaüstü tarayıcılar için tasarlanmıştır.
+
+## Mevcut prototip
+
+- Three.js ile gerçek 3D ortam ve birinci şahıs kamera
+- Giriş Laboratuvarı, Kayıt Arşivi ve Geometri Laboratuvarı olmak üzere üç bağlantılı bölüm
+- Araştırma belgeleri, güvenlik terminalleri, kilitli kapılar ve toplanabilir erişim kartı
+- Sayı örüntüsü ve geometri temelli matematik bulmacaları
+- Envanter, saha günlüğü, tesis haritası ve yerel kayıt sistemi
+- Işıklandırma, gölgeler, atmosferik sis ve çevresel detaylar
 
 ## Teknoloji
-Vanilla HTML, CSS ve JavaScript; Canvas 2D çizim. Harici oyun motoru, ücretli API veya sunucu gerektirmez.
+
+HTML, CSS, JavaScript ve Three.js. Three.js kütüphanesi CDN üzerinden yüklenir. Sunucu veya ücretli API gerekmez.
