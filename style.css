@@ -202,3 +202,8 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
  .bottom-hint{right:8px;bottom:9px;left:104px;max-width:none;white-space:normal;flex-wrap:wrap;justify-content:center}
  .interaction{bottom:96px;left:auto;right:10px;transform:none}
 }
+
+.range-control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:18px 0;padding:15px;background:#101b1c;border:1px solid #51665c}
+.range-control label{color:#a9b9b0;font:9px var(--mono);letter-spacing:1px}
+.range-control input{grid-column:1/-1;width:100%;accent-color:#a9cbb4;cursor:pointer}
+.range-control output{color:var(--mint);font:16px var(--mono);min-width:42px;text-align:right}
