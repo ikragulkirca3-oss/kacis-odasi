@@ -110,7 +110,7 @@ export function buildRoom(index){
    for(const [x,z,r] of [[-6,-3,1.25],[0,0,2],[6,3,1.25]]){const gear=cyl(g,"industrial gear",x,.75,z,r,.3,metal,12);gear.userData.spin=true;torus(g,x,.95,z,r*.72,.07,accent);for(let i=0;i<12;i++){const a=i*Math.PI/6;const tooth=box(g,"gear tooth",x+Math.cos(a)*r,.78,z+Math.sin(a)*r,.32,.32,.42,metal);tooth.rotation.y=-a;}}
    for(const x of [-8,8]){prop("hydraulic assembly",x,0,1.4,5,2.4,dark);cyl(g,"hydraulic piston",x,1.8,0,.22,2.5,accent);}
    box(g,"mechanical rail",-0,0.15,-5,13,.3,.4,metal);
-   interactive("puzzle-7","MEKANİK KOL KONTROLLERİ",0,5,"lever");interactive("note-7","BAKIM RAPORU",-9,-6,"console");
+   interactive("puzzle-7","MEKANİK KOL KONTROLLERİ",8,5,"lever");interactive("note-7","BAKIM RAPORU",-9,-6,"console");
  }else if(index===8){
    cyl(g,"central data platform",0,.22,0,3.8,.44,metal,64);for(const r of [2.7,3.2,4.2])torus(g,0,.48,0,r,.06,glow);
    for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*6,z=Math.sin(a)*6;box(g,"panoramic data screen",x,1.55,z,1.8,2.3,.14,glow).rotation.y=-a;}
@@ -143,7 +143,7 @@ export function buildRoom(index){
    for(const z of [-6.2,6.2])box(g,"data hall header",0,3.65,z,18,.18,.24,metal,false);
  }else if(index===5){
    for(const x of [-8.8,8.8]){box(g,"biocontainment glass wall",x,1.65,0,.12,3.2,9,glass,false);for(const z of [-4,0,4])cyl(g,"sterile transfer port",x,1.8,z,.34,.18,metal,24);}
-   for(const x of [-6,-2,2,6])cyl(g,"overhead fluid conduit",x,3.5,-1,.11,12,accent,16);
+   for(const x of [-6,-2,2,6]){const pipe=cyl(g,"overhead fluid conduit",x,3.5,-1,.11,12,accent,16);pipe.rotation.x=Math.PI/2;}
    box(g,"biolab extraction canopy",0,4.05,-1,14,.18,5,dark,false);
  }else if(index===6){
    for(const x of [-9,9]){box(g,"blackout light baffle",x,2.1,0,.18,4.1,14,dark,false);for(const z of [-5,0,5])box(g,"optical calibration strip",x*.96,2.2,z,.06,.04,2.2,glow,false);}
@@ -154,10 +154,10 @@ export function buildRoom(index){
    for(let x=-6;x<=6;x+=3){const pipe=cyl(g,"steam conduit",x,3.15,0,.12,13,accent,12);pipe.rotation.x=Math.PI/2;}
  }else if(index===8){
    for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*9,z=Math.sin(a)*6;const pylon=cyl(g,"security perimeter pylon",x,1.65,z,.22,3.3,metal,16);pylon.rotation.z=Math.sin(a)*.08;box(g,"perimeter signal",x,3.2,z,.42,.08,.42,glow,false);}
-   const crown=new THREE.Mesh(new THREE.TorusGeometry(5.2,.12,12,96),accent);crown.position.y=3.55;g.add(crown);
+   const crown=new THREE.Mesh(new THREE.TorusGeometry(5.2,.12,12,96),accent);crown.position.y=3.55;crown.rotation.x=Math.PI/2;g.add(crown);
  }else{
    for(const x of [-8,8]){cyl(g,"final monumental column",x,2.15,-1,.72,4.3,metal,32);cyl(g,"column luminous crown",x,4.35,-1,.82,.18,glow,32);}
-   const crown=new THREE.Mesh(new THREE.TorusGeometry(6.2,.16,16,128),accent);crown.position.y=4.05;g.add(crown);
+   const crown=new THREE.Mesh(new THREE.TorusGeometry(6.2,.16,16,128),accent);crown.position.y=4.05;crown.rotation.x=Math.PI/2;g.add(crown);
    box(g,"final exit portal header",0,3.25,-7.45,5.4,.35,.45,glow,false);
  }
 
