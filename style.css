@@ -207,3 +207,16 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 .range-control label{color:#a9b9b0;font:9px var(--mono);letter-spacing:1px}
 .range-control input{grid-column:1/-1;width:100%;accent-color:#a9cbb4;cursor:pointer}
 .range-control output{color:var(--mint);font:16px var(--mono);min-width:42px;text-align:right}
+
+
+/* First-person control overlay */
+.lock-screen{position:fixed;inset:0;z-index:20;background:#050b0bdc;backdrop-filter:blur(8px);display:grid;place-items:center;text-align:center;padding:20px}
+.lock-screen>div{width:min(430px,92vw);padding:32px;background:linear-gradient(145deg,#243437,#172326);border:1px solid #60766d;box-shadow:0 25px 90px #000b}
+.lock-icon{font-size:30px;color:var(--mint)}
+.lock-screen h2{font-size:17px;letter-spacing:1px}
+.lock-screen p{font-size:11px;line-height:1.8;color:#aabbb2}
+.lock-screen .primary,.lock-screen .secondary{display:block;width:100%;margin-top:12px;padding:13px 15px;font:10px var(--mono);letter-spacing:1px}
+.lock-screen .secondary{background:#a9cbb422;border:1px solid #a9cbb477;color:#e0eee4}
+.touch-interact{display:none;position:absolute;right:18px;bottom:92px;z-index:5;padding:13px 17px;border:1px solid #a9cbb477;background:#101918e8;color:#e5eee8;font:10px var(--mono);letter-spacing:1px}
+#world canvas{touch-action:none}
+@media(hover:none),(pointer:coarse){.touch-interact{display:block}}
