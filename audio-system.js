@@ -23,3 +23,5 @@ export function toggleAudio(){muted=!muted;if(master)master.gain.setTargetAtTime
 
 export function getVolume(){return volume;}
 export function setVolume(value){volume=Math.max(0,Math.min(1,Number(value)||0));if(master&&!muted)master.gain.setTargetAtTime(volume,context.currentTime,.06);}
+
+export function isMuted(){return muted;}
