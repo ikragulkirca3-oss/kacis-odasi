@@ -1,6 +1,6 @@
 # Kayıp Protokol
 
-**Kayıp Protokol**, Three.js ile geliştirilen, top-down kameralı 3D hikâye tabanlı matematik kaçış oyunudur. Oyuncu, tek bir araştırma tesisinin birbirine bağlı on bölümünü keşfeder; matematiksel doğrulamaları fiziksel mekanizmalarla çözer ve tesisin geçmişine ait kayıtları toplar.
+**Kayıp Protokol**, Three.js ile geliştirilen, birinci şahıs kameralı 3D hikâye tabanlı matematik kaçış oyunudur. Oyuncu, tek bir araştırma tesisinin birbirine bağlı on bölümünü keşfeder; matematiksel doğrulamaları fiziksel mekanizmalarla çözer ve tesisin geçmişine ait kayıtları toplar.
 
 ## Yayınlama
 
@@ -8,16 +8,17 @@ GitHub Pages üzerinden yayınlamak için **Settings → Pages → Deploy from a
 
 ## Kontroller
 
-- **W / A / S / D veya ok tuşları:** Hareket
-- **Fareyle / dokunarak zemine tıklama:** Hedef konuma yürüme
-- **E:** Yakındaki nesneyle etkileşim
+- **W / A / S / D:** Hareket
+- **Fare:** Birinci şahıs bakış kontrolü (Pointer Lock)
+- **E:** Nişan alınan yakındaki nesneyle etkileşim
+- **Tablet:** Dokunmatik mod, sürükleyerek bakış ve ekrandaki yön tuşları
 - **Dokunmatik yön tuşları:** Tablet hareket kontrolü
 - **ESC:** Duraklatma menüsü
 
 ## Oyun sistemleri
 
 - Birbirinden farklı mimari ve çevre düzenine sahip 10 araştırma bölümü
-- Ortografik top-down kamera ve çarpışma kontrollü oyuncu hareketi
+- Birinci şahıs perspektif kamera, fareyle serbest bakış ve çarpışma kontrollü hareket
 - Laboratuvar, arşiv, enerji, geometri, siber güvenlik, deney, optik, mekanik, veri merkezi ve final odası
 - Her bölüme özel matematik soruları ve fiziksel mekanizma arayüzleri
 - Kademeli ipuçları, araştırma belgeleri, envanter, tesis haritası ve görev günlüğü
