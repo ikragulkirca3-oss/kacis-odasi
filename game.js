@@ -110,7 +110,7 @@ function showSettings(){
 function pause(){
  openModal("SİSTEM DURAKLATILDI","GÖREV MENÜSÜ",'<p class="modal-copy">İlerlemen otomatik olarak kaydediliyor.</p><button id="resume-game" class="modal-action">GÖREVE DÖN</button><button id="settings-open" class="modal-action">AYARLAR</button><button id="exit-game" class="modal-action">ANA MENÜ</button>');
  $("resume-game").onclick=closeModal;$("settings-open").onclick=showSettings;
- $("exit-game").onclick=()=>{save();closeModal();$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");};
+ $("exit-game").onclick=()=>{save();closeModal();$("lock-screen").classList.add("hidden");$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");};
 }
 function bindTouch(){
  document.querySelectorAll("[data-move]").forEach(b=>{const k=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false));});
