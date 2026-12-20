@@ -1,27 +1,30 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-import { FBXLoader } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/FBXLoader.js";
-
-// Imported assets are fitted to a bounded space; original gameplay stays available
-// if a file cannot be loaded. Models may require separate texture files.
-export function addModel(parent, file, position, size, rotation=0, onReady=null) {
-  const loader=new FBXLoader();
-  loader.load(new URL("./assets/models/"+encodeURIComponent(file), import.meta.url).href, model=>{
-    try {
-      model.rotation.y=rotation;
-      model.updateMatrixWorld(true);
-      const bounds=new THREE.Box3().setFromObject(model);
-      const dims=bounds.getSize(new THREE.Vector3());
-      if(bounds.isEmpty() || !Number.isFinite(dims.length()) || dims.length()===0) return;
-      const scale=Math.min(size[0]/Math.max(dims.x,.001),size[1]/Math.max(dims.y,.001),size[2]/Math.max(dims.z,.001));
-      const holder=new THREE.Group();
-      const center=bounds.getCenter(new THREE.Vector3());
-      model.position.add(new THREE.Vector3(-center.x,-bounds.min.y,-center.z));
-      holder.add(model);
-      holder.scale.setScalar(scale);
-      holder.position.set(...position);
-      holder.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-      parent.add(holder);
-      if(onReady) onReady(holder);
-    } catch(e){console.warn("Model yerleştirilemedi:",file,e);}
-  },undefined,e=>console.warn("Model yüklenemedi:",file,e));
+import * as THREE from "three";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+const cache=new Map();
+function load(file){
+  if(!cache.has(file)){
+    const ext=file.split(".").pop().toLowerCase();
+    const loader=ext==="fbx"?new FBXLoader():["glb","gltf"].includes(ext)?new GLTFLoader():null;
+    if(!loader)return Promise.reject(new Error("Desteklenmeyen model: "+file));
+    const url=new URL("./assets/models/"+file.split("/").map(encodeURIComponent).join("/"),import.meta.url).href;
+    cache.set(file,new Promise((resolve,reject)=>loader.load(url,data=>resolve(data.scene||data),undefined,reject)).catch(e=>{cache.delete(file);throw e;}));
+  }
+  return cache.get(file);
+}
+// Position is floor centre; size is the maximum bounding box in metres.
+export function addModel(parent,file,position,size,rotation=0,onReady=null){
+  if(typeof rotation==="function"){onReady=rotation;rotation=0;}
+  return load(file).then(template=>{
+    const model=template.clone(true), holder=new THREE.Group(), rotated=new THREE.Group();
+    rotated.rotation.y=rotation;rotated.add(model);rotated.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(rotated), dims=bounds.getSize(new THREE.Vector3());
+    if(bounds.isEmpty()||!Number.isFinite(dims.length())||dims.length()===0)throw new Error("Geçersiz model sınırları");
+    const scale=Math.min(...size.map((v,i)=>v/Math.max(dims.getComponent(i),.001)));
+    const center=bounds.getCenter(new THREE.Vector3());
+    rotated.position.set(-center.x,-bounds.min.y,-center.z);
+    holder.add(rotated);holder.scale.setScalar(scale);holder.position.set(...position);
+    holder.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    parent.add(holder);if(onReady)onReady(holder);return holder;
+  }).catch(e=>{console.warn("Model yüklenemedi:",file,e);return null;});
 }
