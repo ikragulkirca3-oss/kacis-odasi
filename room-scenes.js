@@ -94,7 +94,7 @@ export function buildRoom(index){
    box(g,"central instrument dais",0,.075,-1.45,4.75,.15,4.15,porcelain);
    box(g,"dais brushed perimeter",0,.16,-1.45,4.55,.045,brushed,false);
    // Custom glass cell-analysis chamber and its sealed instrument core.
-   box(g,"research unit lower plinth",0,.43,-1.45,3.72,.48,graphite);
+   box(g,"research unit lower plinth",0,.39,-1.45,3.72,.48,graphite);
    box(g,"research unit porcelain fascia",0,.69,-1.45,3.58,.12,whitePanel);
    for(const x of [-1.63,1.63])for(const z of [-2.62,-.28]){
      box(g,"research chamber structural upright",x,1.55,z,.13,2.05,.13,brushed);
@@ -138,7 +138,7 @@ export function buildRoom(index){
        box(g,"sealed instrument drawer",x,.68,z,1.9,.52,1.25,whitePanel);
        box(g,"drawer pull",x,.69,z+.64,.52,.045,.035,brushed,false);
      }
-     for(const xx of [x-.88,x+.88])box(g,"workbench support",xx,.43,-3.4,.12,.82,.12,brushed);
+     for(const xx of [x-1.0,x+1.0])box(g,"workbench support",xx,.49,-3.4,.12,.94,.12,brushed);
      for(const z of [-4.9,-3.4,-1.9]){
        box(g,"bench instrument dock",x,1.13,z,.82,.1,.65,graphite);
        box(g,"instrument display glass",x,1.34,z+.02,.58,.32,.045,screen,false);
