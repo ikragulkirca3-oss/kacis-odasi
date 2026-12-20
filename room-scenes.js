@@ -25,7 +25,7 @@ function label(g,text,x,y,z,color="#eaf4f5"){const c=document.createElement("can
 export function buildRoom(index){
  const p=palettes[index],g=new THREE.Group(),colliders=[],interactables=[];
  const roomHeight=[4.5,6.8,5.2,5.6,4.1,4.6,6.0,5.0,5.8,7.4][index]||4.5;
- const wall=textured(mat(p.wall,.12,.8),"wall",.012),floor=textured(mat(p.floor,.18,.45),"floor",.02),metal=textured(mat(p.metal,.72,.34),"metal",.018),dark=textured(mat(0x171e24,.35,.72),"metal",.012),accent=mat(p.accent,.5,.3,p.glow),glow=new THREE.MeshStandardMaterial({color:p.glow,emissive:p.glow,emissiveIntensity:2.1,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:p.glow,transparent:true,opacity:.18,roughness:.12,metalness:.3});
+ const wall=textured(mat(p.wall,.12,.8),"wall",.012),floor=textured(mat(index===0?0xb7c2c4:p.floor,.18,index===0?.38:.45),"floor",.02),metal=textured(mat(p.metal,.72,.34),"metal",.018),dark=textured(mat(0x171e24,.35,.72),"metal",.012),accent=mat(p.accent,.5,.3,p.glow),glow=new THREE.MeshStandardMaterial({color:p.glow,emissive:p.glow,emissiveIntensity:2.1,roughness:.22}),glass=new THREE.MeshPhysicalMaterial({color:p.glow,transparent:true,opacity:.18,roughness:.12,metalness:.3});
  box(g,"architectural floor",0,-.22,0,W,.4,D,floor);
  // Room 01 is a full-height cleanroom with a separate airlock entrance.
  if(index===0){
@@ -170,6 +170,10 @@ export function buildRoom(index){
      box(g,"diffused ceiling light panel",x,4.24,-.55,.92,.025,10.35,softGlow,false);
    }
    for(const z of [-6.6,6.3])box(g,"ceiling cross service beam",0,4.25,z,19,.16,.22,brushed,false);
+   for(const [x,z] of [[-6.5,-.6],[0,-.6],[6.5,-.6]]){
+     const taskLight=new THREE.PointLight(0xeaf4f7,.42,8,2);taskLight.position.set(x,4.02,z);g.add(taskLight);
+   }
+   const coreLight=new THREE.PointLight(0x9ccbd9,.34,4,2);coreLight.position.set(0,2.35,-1.45);g.add(coreLight);
    // The first-room equation console is integrated into the right control bay.
    box(g,"security console wall backing",8.25,1.65,-.17,1.95,2.4,.18,graphite);
    box(g,"security console display recess",8.25,1.83,-.055,1.7,1.18,.045,screen,false);
