@@ -19,9 +19,6 @@ const rooms=Array.from({length:ROOM_COUNT},(_,i)=>buildRoom(i));rooms.forEach((r
 // Authored 3D assets complement the bespoke room architecture; procedural systems remain the fallback.
 const modelPlans=[[0,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,-2],[2.1,2.3,2.1]],[1,"GameRadyLab.fbx",[8,0,-3],[2.4,2.4,2.4]],[3,"Poroba_1.fbx",[8,0,3],[2.4,2.3,2.4]],[5,"Laboratory_cabinet_NakedSingularity.fbx",[-8,0,2],[2.0,2.2,2.0]],[8,"GameRadyLab.fbx",[8,0,3],[2.0,2.1,2.0]]];
 modelPlans.forEach(([i,file,pos,size])=>addModel(rooms[i].group,file,pos,size));
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,.22,24),new THREE.MeshStandardMaterial({color:0xe8eee9,metalness:.25,roughness:.3}));body.position.y=.18;body.castShadow=true;player.add(body);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(.47,.045,8,32),new THREE.MeshBasicMaterial({color:0x69d9ca}));ring.rotation.x=Math.PI/2;ring.position.y=.08;player.add(ring);
-const pointer=new THREE.Mesh(new THREE.ConeGeometry(.19,.5,3),new THREE.MeshBasicMaterial({color:0xd8a76d}));pointer.rotation.x=-Math.PI/2;pointer.position.set(0,.22,-.42);player.add(pointer);scene.add(player);
 const raycaster=new THREE.Raycaster();raycaster.far=3.2;const centerAim=new THREE.Vector2(0,0);
 const state={room:0,solved:Array(10).fill(false),found:[],inventory:[],clues:[],completed:false,modal:false,paused:false,score:0,started:0,toastTimer:0,hintStage:0};
 const saveKey="kayip-protokol-fps-v3",keys={},touch={};
@@ -46,8 +43,8 @@ function updateHUD(){
 }
 function setRoom(index){rooms.forEach((r,i)=>r.group.visible=i===index);state.room=index;currentRoom=rooms[index];camera.position.set(0,1.68,5.8);yaw=0;pitch=0;camera.rotation.set(0,0,0);locomotion.rebuild(currentRoom.group);locomotion.reset();activeTarget=null;setAmbience(index);const door=currentRoom.interactables.find(o=>o.userData.interactId==="door-"+index);if(state.solved[index]&&door?.userData.doorLeaves){door.userData.doorLeaves[0].position.x=-1.2;door.userData.doorLeaves[1].position.x=1.2;const status=door.children.find(o=>o.name==="door status");if(status)status.material=new THREE.MeshStandardMaterial({color:0x63d39a,emissive:0x2b9b61,emissiveIntensity:1.5});}updateHUD();save();}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.remove("hidden");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add("hidden"),2500);}
-function openModal(kicker,title,html){state.modal=true;targetMove=null;$("modal-kicker").textContent=kicker;$("modal-title").textContent=title;$("modal-content").innerHTML=html;$("modal").classList.remove("hidden");}
-function closeModal(){state.modal=false;$("modal").classList.add("hidden");}
+function openModal(kicker,title,html){state.modal=true;if(controls.isLocked)controls.unlock();$("modal-kicker").textContent=kicker;$("modal-title").textContent=title;$("modal-content").innerHTML=html;$("modal").classList.remove("hidden");}
+function closeModal(){state.modal=false;$("modal").classList.add("hidden");if(!$("game-screen").classList.contains("hidden")&&!touchLook&&!controls.isLocked)$("lock-screen").classList.remove("hidden");}
 function openDocument(id){
  playCue("note");const entry=story[state.room];if(!state.found.includes(id)){state.found.push(id);state.score+=40;addClue(entry[0],entry[1]);save();}
  openModal("TESİS ARAŞTIRMA KAYDI",entry[0],'<div class="paper"><b>GİZLİ TESİS / SAHA RAPORU</b><p>'+entry[1]+'</p><p style="text-align:right">— ARAŞTIRMA BİRİMİ</p></div><button class="modal-action" id="doc-close">KAYDI KAPAT</button>');$("doc-close").onclick=closeModal;
@@ -125,12 +122,12 @@ function bindTouch(){
 }
 function enterTouchMode(){touchLook=true;$("lock-screen").classList.add("hidden");}
 controls.addEventListener("lock",()=>{$("lock-screen").classList.add("hidden");});
-controls.addEventListener("unlock",()=>{if(!$("game-screen").classList.contains("hidden")&&!state.modal)$("lock-screen").classList.remove("hidden");});
+controls.addEventListener("unlock",()=>{if(!$("game-screen").classList.contains("hidden")&&!state.modal&&!touchLook)$("lock-screen").classList.remove("hidden");});
 
 $("start-btn").onclick=()=>{startAudio();if(!load())reset();renderInventory();renderClues();$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");setRoom(state.room);$("lock-screen").classList.remove("hidden");resize();};
 $("new-game-btn")?.addEventListener("click",()=>{startAudio();reset();renderInventory();renderClues();$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");setRoom(0);$("lock-screen").classList.remove("hidden");resize();});
 $("modal-close").onclick=closeModal;$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
-$("journal-btn").onclick=showJournal;$("map-btn").onclick=showMap;$("pause-btn").onclick=pause;$("sound-btn")?.addEventListener("click",()=>{$("sound-btn").textContent=toggleAudio()?"SES AÇIK":"SES KAPALI";startAudio();});
+$("journal-btn").onclick=showJournal;$("map-btn").onclick=showMap;$("pause-btn").onclick=pause;$("touch-interact").onclick=()=>{if(activeTarget&&!state.modal)interact(activeTarget.userData.interactId);};$("sound-btn")?.addEventListener("click",()=>{$("sound-btn").textContent=toggleAudio()?"SES AÇIK":"SES KAPALI";startAudio();});
 window.addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&activeTarget&&!state.modal)interact(activeTarget.userData.interactId);if(e.code==="Escape"&&state.modal)closeModal();else if(e.code==="Escape"&&!state.modal)pause();});
 window.addEventListener("keyup",e=>keys[e.code]=false);window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);Object.keys(touch).forEach(k=>touch[k]=false);});
 try{if(localStorage.getItem(saveKey))$("start-btn").innerHTML="KALDIĞIN YERDEN DEVAM ET <span>↗</span>";}catch(e){}bindTouch();currentRoom=rooms[0];rooms[0].group.visible=true;camera.position.set(0,1.68,5.8);locomotion.rebuild(currentRoom.group);updateHUD();renderInventory();renderClues();resize();$("touch-mode-btn").onclick=enterTouchMode;$("lock-screen").addEventListener("click",e=>{if(e.target===$("lock-screen")){if(matchMedia("(pointer:fine)").matches)controls.lock();}});requestAnimationFrame(animate);
