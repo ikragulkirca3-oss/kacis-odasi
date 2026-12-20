@@ -20,7 +20,7 @@ const names=["GİRİŞ LABORATUVARI","KAYIP VERİLER ARŞİVİ","ENERJİ KONTROL
 const codes=["A-01","B-02","C-03","D-04","E-05","F-06","G-07","H-08","I-09","J-10"];
 function box(g,name,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;}
 function cyl(g,name,x,y,z,r,h,m,segments=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,segments),m);o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
-function torus(g,x,y,z,r,t,m){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,64),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);g.add(o);return o;}
+function torus(g,x,y,z,r,t,m){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,64),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.userData.spin=true;g.add(o);return o;}
 function label(g,text,x,y,z,color="#eaf4f5"){const c=document.createElement("canvas");c.width=512;c.height=128;const q=c.getContext("2d");q.fillStyle="rgba(8,14,20,.88)";q.fillRect(0,0,512,128);q.strokeStyle="rgba(180,210,220,.5)";q.lineWidth=3;q.strokeRect(3,3,506,122);q.fillStyle=color;q.font="bold 34px monospace";q.textAlign="center";q.textBaseline="middle";q.fillText(text,256,65);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.58),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));o.position.set(x,y,z);o.rotation.x=-Math.PI/2;g.add(o);return o;}
 export function buildRoom(index){
  const p=palettes[index],g=new THREE.Group(),colliders=[],interactables=[];
@@ -80,7 +80,7 @@ export function buildRoom(index){
    for(let z=-5;z<=5;z+=2.5){box(g,"data screen",0,2.2,z,2.4,1.1,.12,glow);}
    interactive("puzzle-1","ÖLÇÜM PANELİ",0,-2,"terminal");interactive("note-1","KAYIP KAYIT",-8,-6,"console");
  }else if(index===2){
-   cyl(g,"main generator",0,1.35,0,2.1,2.5,dark,48);cyl(g,"reactor core",0,1.35,0,1.35,2.3,glass,48);for(let r=1.55;r<2.1;r+=.25)torus(g,0,1.2,0,r,.07,glow);
+   cyl(g,"main generator",0,1.35,0,2.1,2.5,dark,48);const core=cyl(g,"reactor core",0,1.35,0,1.35,2.3,glass,48);core.userData.spin=true;for(let r=1.55;r<2.1;r+=.25)torus(g,0,1.2,0,r,.07,glow);
    for(const [x,z] of [[-6,-4],[6,-4],[-6,4],[6,4]]){cyl(g,"power cell",x,.9,z,.65,1.8,metal);cyl(g,"cell cap",x,1.85,z,.7,.12,accent);box(g,"power cable",x/2,.08,z/2,Math.abs(x),.08,.08,glow,false);}
    for(const x of [-9,9])prop("power distribution bank",x,0,1.2,8,2.5,metal);
    interactive("puzzle-2","ENERJİ HÜCRE YUVASI",0,-5,"machine");interactive("note-2","ARIZA RAPORU",-8,-6,"console");
@@ -102,10 +102,12 @@ export function buildRoom(index){
    for(const [x,z,a] of [[-6,-3,.25],[0,0,-.25],[6,3,.3]]){const m=box(g,"large optical mirror",x,1.5,z,.22,3.0,3.2,glass);m.rotation.y=a;box(g,"mirror support",x,.35,z,.6,.7,3.4,metal);}
    cyl(g,"laser emitter",0,1.1,6,.5,1.6,dark);cyl(g,"laser aperture",0,1.2,5.72,.28,.08,glow);
    cyl(g,"beam receiver",0,1.1,-6,.65,1.7,metal);cyl(g,"receiver lens",0,2,-6,.38,.08,glow);
+   const path=[[0,5],[ -6,-3],[6,3],[0,-5.8]];
+   for(let i=0;i<path.length-1;i++){const a=new THREE.Vector3(path[i][0],.11,path[i][1]),b=new THREE.Vector3(path[i+1][0],.11,path[i+1][1]),dir=b.clone().sub(a),beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,dir.length(),8),glow);beam.position.copy(a.add(b).multiplyScalar(.5));beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());beam.userData.pulse=true;g.add(beam);}
    for(const x of [-8,8])prop("angle calibration console",x,0,1.1,2,1.1,metal);
    interactive("puzzle-6","AYNA AÇI KONTROLÜ",8,-4,"mirror");interactive("note-6","OPTİK NOTLAR",-9,-6,"console");
  }else if(index===7){
-   for(const [x,z,r] of [[-6,-3,1.25],[0,0,2],[6,3,1.25]]){const gear=cyl(g,"industrial gear",x,.75,z,r,.3,metal,12);torus(g,x,.95,z,r*.72,.07,accent);for(let i=0;i<12;i++){const a=i*Math.PI/6;const tooth=box(g,"gear tooth",x+Math.cos(a)*r,.78,z+Math.sin(a)*r,.32,.32,.42,metal);tooth.rotation.y=-a;}}
+   for(const [x,z,r] of [[-6,-3,1.25],[0,0,2],[6,3,1.25]]){const gear=const gear=cyl(g,"industrial gear",x,.75,z,r,.3,metal,12);gear.userData.spin=true;torus(g,x,.95,z,r*.72,.07,accent);for(let i=0;i<12;i++){const a=i*Math.PI/6;const tooth=box(g,"gear tooth",x+Math.cos(a)*r,.78,z+Math.sin(a)*r,.32,.32,.42,metal);tooth.rotation.y=-a;}}
    for(const x of [-8,8]){prop("hydraulic assembly",x,0,1.4,5,2.4,dark);cyl(g,"hydraulic piston",x,1.8,0,.22,2.5,accent);}
    box(g,"mechanical rail",-0,0.15,-5,13,.3,.4,metal);
    interactive("puzzle-7","MEKANİK KOL KONTROLLERİ",0,5,"lever");interactive("note-7","BAKIM RAPORU",-9,-6,"console");
