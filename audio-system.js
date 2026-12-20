@@ -1,17 +1,17 @@
-let context=null,master=null,ambience=null,muted=false;
+let context=null,master=null,ambience=null,muted=false,drones=[];
 const profiles=[[72,108],[48,73],[42,63],[96,144],[55,82],[88,132],[64,96],[38,57],[50,75],[36,54]];
 function boot(){
  if(context)return context;
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
  context=new C();master=context.createGain();master.gain.value=muted?0:.55;master.connect(context.destination);
  ambience=context.createGain();ambience.gain.value=.035;const filter=context.createBiquadFilter();filter.type="lowpass";filter.frequency.value=220;filter.connect(ambience);ambience.connect(master);
- for(const [i,type] of [[0,"sine"],[1,"triangle"]]){const o=context.createOscillator();const g=context.createGain();o.type=type;o.frequency.value=55+i*20;g.gain.value=i?.32:.68;o.connect(g);g.connect(filter);o.start();if(!window.__kpDrone)window.__kpDrone=[];window.__kpDrone.push(o);}
+ for(const [i,type] of [[0,"sine"],[1,"triangle"]]){const o=context.createOscillator();const g=context.createGain();o.type=type;o.frequency.value=55+i*20;g.gain.value=i?.32:.68;o.connect(g);g.connect(filter);o.start();drones.push(o);}
  return context;
 }
 export function startAudio(){const c=boot();if(c&&c.state==="suspended")c.resume();}
 export function setAmbience(room){
- const c=boot();if(!c)return;const f=profiles[room]||profiles[0],nodes=window.__kpDrone||[];
- nodes.forEach((o,i)=>{o.frequency.setTargetAtTime(f[i],c.currentTime,1.4);});
+ const c=boot();if(!c)return;const f=profiles[room]||profiles[0];
+ drones.forEach((o,i)=>{o.frequency.setTargetAtTime(f[i],c.currentTime,1.4);});
 }
 export function playCue(kind="click"){
  const c=boot();if(!c)return;const now=c.currentTime;
