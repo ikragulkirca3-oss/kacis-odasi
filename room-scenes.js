@@ -132,14 +132,14 @@ export function buildRoom(index){
    // Two functional work bays with storage drawers and precision readouts.
    for(const side of [-1,1]){
      const x=side*7.7;
-     box(g,"integrated laboratory worktop",x,1.02,-2.7,2.15,.12,5.25,porcelain);
-     box(g,"worktop metal nosing",x,1.0,-2.7,2.19,.045,brushed,false);
-     for(const z of [-4.45,-2.7,-.95]){
+     box(g,"integrated laboratory worktop",x,1.02,-3.4,2.15,.12,4.5,porcelain);
+     box(g,"worktop metal nosing",x,1.0,-3.4,2.19,.045,brushed,false);
+     for(const z of [-5,-3.4,-1.8]){
        box(g,"sealed instrument drawer",x,.68,z,1.9,.52,1.25,whitePanel);
        box(g,"drawer pull",x,.69,z+.64,.52,.045,.035,brushed,false);
      }
-     for(const xx of [x-.88,x+.88])box(g,"workbench support",xx,.43,-2.7,.12,.82,.12,brushed);
-     for(const z of [-4.25,-2.7,-1.15]){
+     for(const xx of [x-.88,x+.88])box(g,"workbench support",xx,.43,-3.4,.12,.82,.12,brushed);
+     for(const z of [-4.9,-3.4,-1.9]){
        box(g,"bench instrument dock",x,1.13,z,.82,.1,.65,graphite);
        box(g,"instrument display glass",x,1.34,z+.02,.58,.32,.045,screen,false);
        box(g,"instrument status line",x,1.54,z+.02,.42,.025,.035,softGlow,false);
@@ -155,9 +155,9 @@ export function buildRoom(index){
      }
    }
    for(const z of [-5.7,-4.35,3.1]){
-     box(g,"rear specimen storage cabinet",-8.95,1.1,z,1.15,2.1,1.35,whitePanel);
-     box(g,"cabinet glazing",-8.95,1.22,z-.69,.94,1.35,.035,glassClear);
-     for(let y=.72;y<1.8;y+=.38)box(g,"specimen storage shelf",-8.95,y,z,.94,.035,1.12,brushed,false);
+     box(g,"rear specimen storage cabinet",-9.35,1.1,z,.92,2.1,1.0,whitePanel);
+     box(g,"cabinet glazing",-9.35,1.22,z-.52,.76,1.35,.035,glassClear);
+     for(let y=.72;y<1.8;y+=.38)box(g,"specimen storage shelf",-9.35,y,z,.76,.035,.82,brushed,false);
    }
    // Ceiling ventilation trunks, service raceways and recessed diffused luminaires.
    for(const x of [-8.4,8.4]){
