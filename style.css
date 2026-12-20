@@ -163,3 +163,42 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
   .hud-actions button{padding:7px 5px;font-size:7px}
   .side-hud{max-height:34vh}
 }
+/* Top-down exploration and physical-mechanism interface */
+.title-buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.secondary{margin-top:22px;padding:14px 18px;border:1px solid #a9cbb455;background:#ffffff08;color:#c7d8cf;font:10px var(--mono);letter-spacing:1px}
+.secondary:hover{background:#a9cbb41a;border-color:#a9cbb4}
+#world canvas{touch-action:none;cursor:crosshair}
+.room-tag{pointer-events:none}
+.interaction{bottom:62px;z-index:3;box-shadow:0 8px 28px #0007}
+.bottom-hint{z-index:2}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.choice{padding:15px 10px;background:#101b1c;border:1px solid #62776b;color:#e6eee9;font:15px var(--mono);transition:.18s}
+.choice:hover{border-color:var(--mint);background:#a9cbb41a}
+.choice small{display:block;margin-top:7px;color:#9eb5a7;font:9px var(--mono)}
+.dual-input{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.dual-input label{color:#a9b9b0;font:9px var(--mono);letter-spacing:1px}
+.dual-input input{display:block;width:100%;min-width:0;margin-top:8px;padding:13px 10px;background:#101b1c;border:1px solid #62776b;color:white;font:15px var(--mono)}
+.stage-label{margin:14px 0 8px;color:var(--amber);font:10px var(--mono);letter-spacing:1px}
+.map-row{width:100%;text-align:left;color:#e5eee8;cursor:pointer}
+.map-row:disabled{opacity:.38;cursor:not-allowed}
+.touch-pad{display:none;position:absolute;left:14px;bottom:54px;z-index:4;gap:5px;pointer-events:auto;touch-action:none}
+.touch-pad>button{display:block;margin:0 auto 5px}
+.touch-pad>div{display:flex;gap:5px}
+.touch-pad button{width:39px;height:39px;border:1px solid #b7d4c355;border-radius:8px;background:#101b1cd9;color:#e7f1e9;font:15px var(--mono);box-shadow:0 4px 14px #0006;touch-action:none;user-select:none}
+.touch-pad button:active{background:#80b59b55;border-color:#c1e5ce}
+@media(max-width:900px),(pointer:coarse){
+ .touch-pad{display:block}
+ .bottom-hint{left:auto;right:10px;transform:none;max-width:calc(100% - 120px);font-size:8px}
+ .interaction{bottom:105px}
+}
+@media(max-width:640px){
+ .title-buttons{gap:8px}
+ .title-buttons .primary,.title-buttons .secondary{margin-top:16px;padding:12px 13px;font-size:9px}
+ .choice{padding:12px 7px;font-size:13px}
+ .dual-input{gap:7px}
+ .dual-input input{padding:11px 7px;font-size:13px}
+ .touch-pad{left:9px;bottom:48px}
+ .touch-pad button{width:34px;height:34px}
+ .bottom-hint{right:8px;bottom:9px;left:104px;max-width:none;white-space:normal;flex-wrap:wrap;justify-content:center}
+ .interaction{bottom:96px;left:auto;right:10px;transform:none}
+}
