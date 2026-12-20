@@ -97,12 +97,12 @@ export function buildRoom(index){
    for(const x of [-7,-3,3,7]){cyl(g,"bioreactor tank",x,1.45,-1,.85,2.8,glass,32);cyl(g,"tank lid",x,2.9,-1,.94,.16,metal);cyl(g,"tank base",x,.08,-1,1,.16,metal);box(g,"tank level",x+.95,1.4,-1,.12,1.5,.12,glow);}
    for(const z of [-4,3]){prop("wet laboratory bench",0,z,7.8,1.1,1.05,wall);for(let x=-3;x<=3;x+=1.5)cyl(g,"measuring flask",x,.95,z,.22,.7,glass,16);}
    for(const x of [-8,8]){cyl(g,"mixing vessel",x,1.25,4,.72,2.4,metal);torus(g,x,1.5,4,.75,.07,glow);}
-   interactive("puzzle-5","KARIŞIM DOZAJ KONTROLÜ",0,5,"tank");interactive("note-5","DENEY PROTOKOLÜ",-9,-6,"console");
+   interactive("puzzle-5","KARIŞIM DOZAJ KONTROLÜ",0,0,"tank");interactive("note-5","DENEY PROTOKOLÜ",-9,-6,"console");
  }else if(index===6){
    for(const [x,z,a] of [[-6,-3,.25],[0,0,-.25],[6,3,.3]]){const m=box(g,"large optical mirror",x,1.5,z,.22,3.0,3.2,glass);m.rotation.y=a;box(g,"mirror support",x,.35,z,.6,.7,3.4,metal);}
-   cyl(g,"laser emitter",0,1.1,6,.5,1.6,dark);cyl(g,"laser aperture",0,1.2,5.72,.28,.08,glow);
+   cyl(g,"laser emitter",-8,1.1,5.8,.5,1.6,dark);cyl(g,"laser aperture",-8,1.2,5.52,.28,.08,glow);
    cyl(g,"beam receiver",0,1.1,-6,.65,1.7,metal);cyl(g,"receiver lens",0,2,-6,.38,.08,glow);
-   const path=[[0,5],[ -6,-3],[6,3],[0,-5.8]];
+   const path=[[-8,5.3],[ -6,-3],[6,3],[0,-5.8]];
    for(let i=0;i<path.length-1;i++){const a=new THREE.Vector3(path[i][0],.11,path[i][1]),b=new THREE.Vector3(path[i+1][0],.11,path[i+1][1]),dir=b.clone().sub(a),beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,dir.length(),8),glow);beam.position.copy(a.add(b).multiplyScalar(.5));beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());beam.userData.pulse=true;g.add(beam);}
    for(const x of [-8,8])prop("angle calibration console",x,0,1.1,2,1.1,metal);
    interactive("puzzle-6","AYNA AÇI KONTROLÜ",8,-4,"mirror");interactive("note-6","OPTİK NOTLAR",-9,-6,"console");
@@ -123,6 +123,44 @@ export function buildRoom(index){
    for(const x of [-8,-4,4,8])box(g,"final panoramic display",x,2.3,-7.45,3.2,1.3,.08,glow);
    interactive("puzzle-9","ANA KONTROL PANELİ",0,-5,"terminal");interactive("note-9","SON ARAŞTIRMA KAYDI",-9,-6,"console");
  }
+
+ // Distinct architectural signatures: room-specific silhouettes, overhead systems and spatial framing.
+ if(index===0){
+   box(g,"sterile ceiling canopy",0,3.55,-1,9.5,.16,4.2,metal,false);
+   for(const x of [-4.4,4.4]){box(g,"glass cleanroom mullion",x,1.65,-1,.08,3.1,4.4,glass,false);box(g,"cleanroom status strip",x,3.28,-1,.12,.08,4.5,glow,false);}
+ }else if(index===1){
+   for(const x of [-9,9]){box(g,"archive gantry column",x,2.1,0,.22,4.1,.22,metal);box(g,"archive upper bridge",x,3.95,0,1.6,.16,13,metal,false);}
+   for(const z of [-5.5,5.5])box(g,"archive vault lintel",0,3.65,z,17,.22,.28,accent,false);
+ }else if(index===2){
+   for(const x of [-8.8,8.8]){cyl(g,"cooling stack",x,2.1,-1,.48,4.2,metal,24);cyl(g,"cooling stack rim",x,4.22,-1,.58,.16,accent,24);}
+   for(const z of [-5.4,5.4])box(g,"power bus overhead",0,3.55,z,18,.24,.32,dark,false);
+   for(const x of [-6,6])for(const z of [-4,4])cyl(g,"pressure conduit",x,3.25,z,.12,8,accent,16);
+ }else if(index===3){
+   for(let i=0;i<3;i++){const x=-6+i*6;const arch=box(g,"geometric calibration arch",x,2.15,-.5,.16,4.3,5.4,metal,false);arch.rotation.y=i*.12;}
+   for(const x of [-8,8]){cyl(g,"geometric plinth",x,.18,0,1.25,.36,glass,6);cyl(g,"survey beacon",x,1.55,0,.18,2.7,accent,12);}
+ }else if(index===4){
+   for(const x of [-8.7,8.7]){box(g,"server cable spine",x,3.35,0,.34,.28,14,dark,false);for(let z=-5;z<=5;z+=2)box(g,"server spine indicator",x,3.12,z,.38,.08,.18,glow,false);}
+   for(const z of [-6.2,6.2])box(g,"data hall header",0,3.65,z,18,.18,.24,metal,false);
+ }else if(index===5){
+   for(const x of [-8.8,8.8]){box(g,"biocontainment glass wall",x,1.65,0,.12,3.2,9,glass,false);for(const z of [-4,0,4])cyl(g,"sterile transfer port",x,1.8,z,.34,.18,metal,24);}
+   for(const x of [-6,-2,2,6])cyl(g,"overhead fluid conduit",x,3.5,-1,.11,12,accent,16);
+   box(g,"biolab extraction canopy",0,4.05,-1,14,.18,5,dark,false);
+ }else if(index===6){
+   for(const x of [-9,9]){box(g,"blackout light baffle",x,2.1,0,.18,4.1,14,dark,false);for(const z of [-5,0,5])box(g,"optical calibration strip",x*.96,2.2,z,.06,.04,2.2,glow,false);}
+   const halo=new THREE.Mesh(new THREE.TorusGeometry(3.8,.08,12,96),accent);halo.position.set(0,3.65,-.5);halo.rotation.x=Math.PI/2;g.add(halo);
+ }else if(index===7){
+   for(const x of [-8,8]){cyl(g,"hydraulic pressure column",x,2.05,0,.34,4.1,metal,20);cyl(g,"hydraulic cap",x,4.15,0,.52,.18,accent,20);}
+   for(const z of [-5.5,5.5])box(g,"mechanical overhead track",0,3.7,z,17,.24,.38,metal,false);
+   for(let x=-6;x<=6;x+=3){const pipe=cyl(g,"steam conduit",x,3.15,0,.12,13,accent,12);pipe.rotation.x=Math.PI/2;}
+ }else if(index===8){
+   for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*9,z=Math.sin(a)*6;const pylon=cyl(g,"security perimeter pylon",x,1.65,z,.22,3.3,metal,16);pylon.rotation.z=Math.sin(a)*.08;box(g,"perimeter signal",x,3.2,z,.42,.08,.42,glow,false);}
+   const crown=new THREE.Mesh(new THREE.TorusGeometry(5.2,.12,12,96),accent);crown.position.y=3.55;g.add(crown);
+ }else{
+   for(const x of [-8,8]){cyl(g,"final monumental column",x,2.15,-1,.72,4.3,metal,32);cyl(g,"column luminous crown",x,4.35,-1,.82,.18,glow,32);}
+   const crown=new THREE.Mesh(new THREE.TorusGeometry(6.2,.16,16,128),accent);crown.position.y=4.05;g.add(crown);
+   box(g,"final exit portal header",0,3.25,-7.45,5.4,.35,.45,glow,false);
+ }
+
  interactive("door-"+index,"BÖLÜM ÇIKIŞ KAPISI",0,-7,"door");
  return {group:g,colliders,interactables,name:names[index],code:codes[index]};
 }
