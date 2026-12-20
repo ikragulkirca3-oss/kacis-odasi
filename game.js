@@ -76,7 +76,7 @@ function openPuzzle(){
  const i=state.room,q=questions[i];state.hintStage=0;
  const stage=q.stages?.[0];
  let body='<p class="modal-copy">'+q.text+'</p><div class="puzzle"><small>MEKANİZMA VERİSİ</small><strong>'+q.formula+'</strong></div>';
- if(i===1){body+='<p class="modal-copy">Doğru ölçüdeki paneli seç:</p><div class="choice-grid">'+q.choices.map(n=>'<button class="choice" data-choice="'+n+'">'+(n===48?"12 × 12":n===52?"11 × 15":n===54?"12 × 15":"10 × 18")+'<small>ÇEVRE '+n+'</small></button>').join("")+'</div><div id="answer-feedback" class="feedback"></div>';}
+ if(i===1){body+='<p class="modal-copy">Doğru ölçüdeki paneli seç:</p><div class="choice-grid">'+q.choices.map(n=>'<button class="choice" data-choice="'+n+'">'+(n===48?"12 × 12":n===52?"11 × 15":n===54?"12 × 15":"12 × 18")+'<small>ÇEVRE '+n+'</small></button>').join("")+'</div><div id="answer-feedback" class="feedback"></div>';}
  else if(i===2){body+='<div class="dual-input"><label>A HÜCRESİ<input id="answer-a" inputmode="decimal" placeholder="A değeri"></label><label>B HÜCRESİ<input id="answer-b" inputmode="decimal" placeholder="B değeri"></label></div><button id="submit-answer" class="modal-action">HÜCRELERİ YERLEŞTİR</button><div id="answer-feedback" class="feedback"></div>';}
  else if(i===7){body+='<div class="dual-input"><label>1. MEKANİK KOL<input id="answer-a" inputmode="decimal" placeholder="1. kök"></label><label>2. MEKANİK KOL<input id="answer-b" inputmode="decimal" placeholder="2. kök"></label></div><button id="submit-answer" class="modal-action">KOLLARI SABİTLE</button><div id="answer-feedback" class="feedback"></div>';}
  else if(i===3||i===9){body+='<p class="stage-label">'+stage.label+'</p>'+inputBlock("answer-input");}
