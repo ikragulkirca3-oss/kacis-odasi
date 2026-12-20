@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { finishSurfaces } from "./surface-finish.js";
 const W=22,D=16;
+const mat=(color,metalness=.2,roughness=.65,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.2:0});
 const textureMaps=finishSurfaces({wall:mat(0xffffff),floor:mat(0xffffff),metal:mat(0xffffff),dark:mat(0xffffff),trim:mat(0xffffff)});
 function textured(m,kind,scale=.018){m.map=textureMaps[kind].map;m.bumpMap=textureMaps[kind].bump;m.bumpScale=scale;m.needsUpdate=true;return m;}
-const mat=(color,metalness=.2,roughness=.65,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.2:0});
 const palettes=[
  {wall:0xd9e0e1,floor:0x879397,metal:0x66747a,accent:0x55a8c8,glow:0x4bafdc},
  {wall:0x343b49,floor:0x252c38,metal:0x626b79,accent:0x6685bd,glow:0x6679d9},
