@@ -113,6 +113,7 @@ export function buildRoom(index){
    for(const x of [-8,-4,4,8])box(g,"final panoramic display",x,2.3,-7.45,3.2,1.3,.08,glow);
    interactive("puzzle-9","ANA KONTROL PANELİ",0,-5,"terminal");interactive("note-9","SON ARAŞTIRMA KAYDI",-9,-6,"console");
  }
+ interactive("door-"+index,"BÖLÜM ÇIKIŞ KAPISI",0,-7,"console");
  return {group:g,colliders,interactables,name:names[index],code:codes[index]};
 }
 export const ROOM_COUNT=10;
