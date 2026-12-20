@@ -78,7 +78,7 @@ export function buildRoom(index){
    }else{
      box(root,"control plinth",0,.48,0,1.6,.96,1.2,dark);box(root,"control face",0,1.12,.34,1.4,.36,.12,metal);box(root,"status glass",0,1.14,.42,1.12,.2,.025,glow);
    }
-   label(root,title,0,2.25,0);root.userData.hitRadius=1.65;interactables.push(root);colliders.push({x,z,w:1.55,d:1.3});return root;
+   const sign=label(root,title,0,2.25,0);if(index===0&&(id==="puzzle-0"||id==="note-0")){sign.rotation.x=0;sign.position.set(0,2.2,.55);}root.userData.hitRadius=1.65;interactables.push(root);colliders.push({x,z,w:1.55,d:1.3});return root;
  }
  // Room-specific furnishing and machinery; each layout has a different silhouette.
  if(index===0){
