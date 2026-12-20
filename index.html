@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111b1d">
+  <meta name="description" content="Kayıp Protokol — matematik temelli keşif ve kaçış oyunu.">
+  <title>Kayıp Protokol | Matematik Kaçış Odası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="title-screen" class="title-screen">
+      <div class="title-grid"></div>
+      <div class="title-top"><span class="brand-mark">KP<span>·</span></span><span class="build-label">ARAŞTIRMA TESİSİ / DOSYA 01</span></div>
+      <div class="title-content">
+        <p class="eyebrow"><span class="live-dot"></span> SİSTEM ÇEVRİMDIŞI · 2049</p>
+        <h1>KAYIP<br><em>PROTOKOL</em></h1>
+        <p class="title-description">Tesis sustu. Güvenlik sistemi kilitlendi.<br>Çıkışın anahtarı, çözülmeyi bekleyen denklemlerde.</p>
+        <div class="title-actions">
+          <button id="start-btn" class="primary-btn">YENİ OYUN <span>↗</span></button>
+          <button id="continue-btn" class="ghost-btn">KALDIĞIN YERDEN</button>
+        </div>
+        <div class="title-meta"><span>01 / GİRİŞ LABORATUVARI</span><span>WASD / E / FARE</span></div>
+      </div>
+      <div class="title-art" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="art-ring ring-a"></div><div class="art-ring ring-b"></div><div class="art-cross">+</div><div class="art-coordinates">40° 11'  N<br>029° 04'  E</div></div>
+      <div class="title-bottom"><span>BAĞIMSIZ ARAŞTIRMA BİRİMİ</span><span>MATEMATİKSEL GÜVENLİK PROTOKOLÜ / V.3.7</span></div>
+    </section>
+
+    <section id="game-screen" class="game-screen hidden">
+      <header class="topbar">
+        <div class="top-brand"><span class="brand-mark small">KP<span>·</span></span><div><b>KAYIP PROTOKOL</b><small>GİRİŞ LABORATUVARI</small></div></div>
+        <div class="top-status"><span class="status-dot"></span> TESİS GÜVENLİĞİ <b>AKTİF</b></div>
+        <div class="top-actions"><button class="icon-btn" id="map-btn" title="Harita">⌖</button><button class="icon-btn" id="journal-btn" title="Notlar">▤</button><button class="icon-btn" id="pause-btn" title="Duraklat">Ⅱ</button></div>
+      </header>
+      <div class="game-layout">
+        <aside class="side-panel left-panel">
+          <div class="panel-kicker">GÖREV DOSYASI <span>01</span></div>
+          <h2 id="objective-title">Sistemi yeniden başlat</h2>
+          <p id="objective-text">Laboratuvardaki güvenlik terminalini bul. Bir çıkış yolu olmalı.</p>
+          <div class="objective-progress"><div class="progress-track"><i id="progress-fill"></i></div><span id="progress-label">0 / 3</span></div>
+          <div class="panel-divider"></div>
+          <div class="section-label">ENVANTER <span id="inventory-count">00</span></div>
+          <div id="inventory-list" class="inventory-list"><div class="empty-inventory">Henüz eşya bulunmadı.</div></div>
+          <div class="panel-divider"></div>
+          <div class="section-label">TESİS DURUMU</div>
+          <div class="stat-line"><span>Güvenlik</span><b class="warning-text">KİLİTLİ</b></div>
+          <div class="stat-line"><span>Enerji</span><b class="safe-text">DÜŞÜK</b></div>
+          <div class="stat-line"><span>Keşif</span><b id="discovery-stat">0%</b></div>
+        </aside>
+        <section class="world-column">
+          <div class="world-heading"><div><span class="eyebrow">KAT 01 <i> / </i> ARAŞTIRMA BLOĞU</span><h2>Giriş Laboratuvarı</h2></div><div class="world-coords"><span>SEKTÖR A-01</span><b id="clock-label">00:00</b></div></div>
+          <div class="canvas-frame">
+            <canvas id="game-canvas" width="960" height="600" aria-label="Üstten görünüm laboratuvar oyun alanı"></canvas>
+            <div class="canvas-vignette"></div>
+            <div class="room-label"><span class="live-dot"></span> LAB / 01 <small>KEŞİF ALANI</small></div>
+            <div id="interaction-hint" class="interaction-hint hidden"><kbd>E</kbd><span id="interaction-label">İNCELE</span></div>
+            <div id="toast" class="toast hidden"></div>
+          </div>
+          <div class="world-footer"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> HAREKET <i>·</i> <kbd>E</kbd> ETKİLEŞİM</span><span id="world-message">Çevreyi incele. İpuçları her yerde olabilir.</span></div>
+        </section>
+        <aside class="side-panel right-panel">
+          <div class="section-label">OPERASYON <span>LIVE</span></div>
+          <div class="timer-block"><small>GEÇEN SÜRE</small><strong id="timer">00:00</strong></div>
+          <div class="score-block"><small>TOPLAM PUAN</small><strong id="score">0000</strong></div>
+          <div class="panel-divider"></div>
+          <div class="section-label">SAHA NOTLARI</div>
+          <div id="clue-list" class="clue-list"><p class="muted-copy">Henüz bir ipucu kaydedilmedi.</p></div>
+          <div class="panel-divider"></div>
+          <button id="hint-btn" class="utility-btn"><span>✧</span> İPUCU İSTE <kbd>H</kbd></button>
+          <button id="sound-btn" class="utility-btn"><span>♫</span> SES: AÇIK</button>
+          <div class="side-bottom"><span>PROTOKOL DURUMU</span><b id="protocol-state">BEKLEMEDE</b></div>
+        </aside>
+      </div>
+      <footer class="game-footer"><span>© 2049 / KAYIP PROTOKOL</span><span>MATEMATİKSEL DÜŞÜNME BİRİMİ</span><span>BUILD 0.1.0 · WEB</span></footer>
+    </section>
+  </main>
+
+  <div id="modal-layer" class="modal-layer hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card"><button id="modal-close" class="modal-close" aria-label="Kapat">×</button><div class="modal-kicker" id="modal-kicker">ETKİLEŞİM</div><h2 id="modal-title">Nesne</h2><div id="modal-content"></div></div>
+  </div>
+  <div id="toast-region" class="sr-only" aria-live="polite"></div>
+  <script src="game.js"></script>
+</body>
+</html>
