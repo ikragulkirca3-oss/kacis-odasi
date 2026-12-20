@@ -21,7 +21,7 @@
         <p class="eyebrow"><b></b> TESİS AĞIYLA BAĞLANTI KESİLDİ</p>
         <h1>KAYIP<br><em>PROTOKOL</em></h1>
         <p>Bir araştırma tesisi sessizliğe gömüldü.<br>Geride kalan tek şey, çözülmeyi bekleyen bir dizi iz.</p>
-        <button id="start-btn" class="primary">GÖREVİ BAŞLAT <span>↗</span></button>
+        <div class="title-buttons"><button id="start-btn" class="primary">GÖREVİ BAŞLAT <span>↗</span></button><button id="new-game-btn" class="secondary">YENİ OYUN</button></div>
         <div class="title-foot"><span>3D HİKÂYE TABANLI MATEMATİK MACERASI</span><span>WASD · FARE · E</span></div>
       </div>
       <div class="title-orbit"><div class="orbit-core"></div><div class="orbit-ring one"></div><div class="orbit-ring two"></div><span>FACILITY<br>09 / A</span></div>
@@ -37,10 +37,10 @@
       <div id="world-wrap">
         <div id="world"></div>
         <div class="vignette"></div>
-        <div class="crosshair"><i></i><b></b></div>
+        
         <div class="room-tag"><span></span><div><b id="sector-label">SEKTÖR A-01</b><small>KEŞİF ALANI</small></div></div>
         <div id="interaction" class="interaction hidden"><kbd>E</kbd><span id="interaction-text">İNCELE</span></div>
-        <div class="bottom-hint">W A S D <i>HAREKET</i><span>FARE <i>BAKIŞ</i></span><kbd>E</kbd><i>ETKİLEŞİM</i><kbd>ESC</kbd><i>MENÜ</i></div>
+        <div class="bottom-hint">W A S D / OKLAR <i>HAREKET</i><span>TIKLA <i>YÜRÜ</i></span><kbd>E</kbd><i>ETKİLEŞİM</i><kbd>ESC</kbd><i>MENÜ</i></div><div class="touch-pad" aria-label="Dokunmatik hareket kontrolleri"><button data-move="up" aria-label="Yukarı">▲</button><div><button data-move="left" aria-label="Sola">◀</button><button data-move="down" aria-label="Aşağı">▼</button><button data-move="right" aria-label="Sağa">▶</button></div></div>
         <div id="toast" class="toast hidden"></div>
       </div>
       <aside class="side-hud">
@@ -55,8 +55,7 @@
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <article class="modal-card"><button id="modal-close" class="modal-x" aria-label="Kapat">×</button><label id="modal-kicker">ETKİLEŞİM</label><h2 id="modal-title">Nesne</h2><div id="modal-content"></div></article>
   </div>
-  <div id="lock-screen" class="lock-screen hidden"><div><span class="lock-icon">⌖</span><h2>KEŞFE HAZIR MISIN?</h2><p>Fare kontrolünü etkinleştirmek için ekrana tıkla.</p><button id="resume-pointer" class="primary">DEVAM ET</button></div></div>
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+
   <script type="module" src="game.js"></script>
 </body>
 </html>
