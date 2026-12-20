@@ -78,16 +78,20 @@ function openPuzzle(){
  let body='<p class="modal-copy">'+q.text+'</p><div class="puzzle"><small>MEKANİZMA VERİSİ</small><strong>'+q.formula+'</strong></div>';
  if(i===1){body+='<p class="modal-copy">Doğru ölçüdeki paneli seç:</p><div class="choice-grid">'+q.choices.map(n=>'<button class="choice" data-choice="'+n+'">'+(n===48?"12 × 12":n===52?"11 × 15":n===54?"12 × 15":"12 × 18")+'<small>ÇEVRE '+n+'</small></button>').join("")+'</div><div id="answer-feedback" class="feedback"></div>';}
  else if(i===2){body+='<div class="dual-input"><label>A HÜCRESİ<input id="answer-a" inputmode="decimal" placeholder="A değeri"></label><label>B HÜCRESİ<input id="answer-b" inputmode="decimal" placeholder="B değeri"></label></div><button id="submit-answer" class="modal-action">HÜCRELERİ YERLEŞTİR</button><div id="answer-feedback" class="feedback"></div>';}
+ else if(i===5){body+='<div class="range-control"><label for="answer-range">B MADDESİ MİKTARI</label><input id="answer-range" type="range" min="0" max="64" step="1" value="32"><output id="range-value">32 L</output></div><button id="submit-answer" class="modal-action">KARIŞIMI AYARLA</button><div id="answer-feedback" class="feedback"></div>';}
+ else if(i===6){body+='<div class="range-control"><label for="answer-range">EN BÜYÜK AÇI</label><input id="answer-range" type="range" min="0" max="180" step="1" value="45"><output id="range-value">45°</output></div><button id="submit-answer" class="modal-action">AYNAYI KALİBRE ET</button><div id="answer-feedback" class="feedback"></div>';}
  else if(i===7){body+='<div class="dual-input"><label>1. MEKANİK KOL<input id="answer-a" inputmode="decimal" placeholder="1. kök"></label><label>2. MEKANİK KOL<input id="answer-b" inputmode="decimal" placeholder="2. kök"></label></div><button id="submit-answer" class="modal-action">KOLLARI SABİTLE</button><div id="answer-feedback" class="feedback"></div>';}
  else if(i===3||i===9){body+='<p class="stage-label">'+stage.label+'</p>'+inputBlock("answer-input");}
  else{body+=inputBlock("answer-input",i===8?"Örn. 7/10 veya 0,7":"Sayısal sonucu gir");}
  body+=hintButton();openModal("FİZİKSEL MEKANİZMA / "+String(i+1).padStart(2,"0"),q.title,body);setupHints();
  if(i===1){document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(Number(b.dataset.choice)===54)successRoom();else $("answer-feedback").textContent="Bu panelin ölçüleri verilen alan koşulunu sağlamıyor. Tekrar incele.";});}
- else{$("submit-answer")?.addEventListener("click",checkAnswer);$("answer-input")?.addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer();});}
+ else{$("submit-answer")?.addEventListener("click",checkAnswer);$("answer-input")?.addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer();});$("answer-range")?.addEventListener("input",e=>{$("range-value").textContent=e.target.value+(state.room===5?" L":"°");});}
 }
 function checkAnswer(){
  const i=state.room,q=questions[i],feedback=$("answer-feedback");let ok=false;
  if(i===2)ok=Number($("answer-a").value)===5&&Number($("answer-b").value)===3;
+ else if(i===5)ok=Number($("answer-range").value)===40;
+ else if(i===6)ok=Number($("answer-range").value)===80;
  else if(i===7){const a=Number($("answer-a").value),b=Number($("answer-b").value);ok=(a===3&&b===4)||(a===4&&b===3);}
  else if(i===3||i===9){const stage=q.stages[state.hintStage],v=Number($("answer-input").value.trim().replace(",","."));ok=v===stage.answer;
    if(ok&&state.hintStage===0){state.hintStage=1;state.hintStage=1;const newStage=q.stages[1];$("modal-title").textContent=q.title;$("modal-content").innerHTML='<p class="modal-copy">'+q.text+'</p><div class="puzzle"><small>MEKANİZMA VERİSİ</small><strong>'+q.formula+'</strong></div><p class="stage-label">'+newStage.label+'</p>'+inputBlock("answer-input") + hintButton();setupHints();$("submit-answer").onclick=checkAnswer;$("answer-input").focus();return;}
