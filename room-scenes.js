@@ -107,7 +107,7 @@ export function buildRoom(index){
    for(const x of [-8,8])prop("angle calibration console",x,0,1.1,2,1.1,metal);
    interactive("puzzle-6","AYNA AÇI KONTROLÜ",8,-4,"mirror");interactive("note-6","OPTİK NOTLAR",-9,-6,"console");
  }else if(index===7){
-   for(const [x,z,r] of [[-6,-3,1.25],[0,0,2],[6,3,1.25]]){const gear=const gear=cyl(g,"industrial gear",x,.75,z,r,.3,metal,12);gear.userData.spin=true;torus(g,x,.95,z,r*.72,.07,accent);for(let i=0;i<12;i++){const a=i*Math.PI/6;const tooth=box(g,"gear tooth",x+Math.cos(a)*r,.78,z+Math.sin(a)*r,.32,.32,.42,metal);tooth.rotation.y=-a;}}
+   for(const [x,z,r] of [[-6,-3,1.25],[0,0,2],[6,3,1.25]]){const gear=cyl(g,"industrial gear",x,.75,z,r,.3,metal,12);gear.userData.spin=true;torus(g,x,.95,z,r*.72,.07,accent);for(let i=0;i<12;i++){const a=i*Math.PI/6;const tooth=box(g,"gear tooth",x+Math.cos(a)*r,.78,z+Math.sin(a)*r,.32,.32,.42,metal);tooth.rotation.y=-a;}}
    for(const x of [-8,8]){prop("hydraulic assembly",x,0,1.4,5,2.4,dark);cyl(g,"hydraulic piston",x,1.8,0,.22,2.5,accent);}
    box(g,"mechanical rail",-0,0.15,-5,13,.3,.4,metal);
    interactive("puzzle-7","MEKANİK KOL KONTROLLERİ",0,5,"lever");interactive("note-7","BAKIM RAPORU",-9,-6,"console");
